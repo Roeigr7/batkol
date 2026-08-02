@@ -17,7 +17,7 @@ export const COMPANY = {
   phone: '08-6276698',
   phoneInternational: '+97286276698',
   email: 'bk@batkol.co.il',
-  whatsapp: 'https://wa.me/97286276698',
+  whatsapp: 'https://wa.me/972523920423',
   wazeLink: 'https://waze.com/ul?q=רחוב הנגרים 1/5 באר שבע',
   address: {
     street: 'רחוב הנגרים 1/5',

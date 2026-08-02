@@ -113,6 +113,7 @@ export function ExpertiseSlider() {
                   src={icon.src}
                   alt={icon.alt}
                   title={icon.title}
+                  href={`/products/${icon.slug}`}
                 />
               </SwiperSlide>
             ))}

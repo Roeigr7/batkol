@@ -1,14 +1,16 @@
 import Image from 'next/image';
+import Link from 'next/link';
 
 interface ExpertiseIconProps {
   src: string;
   alt: string;
   title: string;
+  href: string;
 }
 
-export function ExpertiseIcon({ src, alt, title }: ExpertiseIconProps) {
+export function ExpertiseIcon({ src, alt, title, href }: ExpertiseIconProps) {
   return (
-    <div className="flex flex-col items-center gap-2 sm:gap-3 md:gap-4 group cursor-pointer py-3 sm:py-4 md:py-6 px-1 sm:px-2 md:px-4">
+    <Link href={href} className="flex flex-col items-center gap-2 sm:gap-3 md:gap-4 group cursor-pointer py-3 sm:py-4 md:py-6 px-1 sm:px-2 md:px-4">
       <div 
         className="w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 lg:w-28 lg:h-28 rounded-2xl p-[3px] group-hover:scale-105 transition-all duration-300" 
         style={{
@@ -29,7 +31,7 @@ export function ExpertiseIcon({ src, alt, title }: ExpertiseIconProps) {
       <span className="text-neutral-200 text-[10px] sm:text-xs md:text-sm font-semibold text-center leading-tight">
         {title}
       </span>
-    </div>
+    </Link>
   );
 }
 
