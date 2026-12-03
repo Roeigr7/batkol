@@ -11,40 +11,35 @@ interface ThemeContextType {
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
+/**
+ * Runs in <head> before the page paints, so the saved theme class is on <html>
+ * immediately and the page is still fully server-rendered (visible to search engines).
+ */
+export const themeInitScript = `(function(){try{var t=localStorage.getItem('theme');if(t!=='dark'&&t!=='light'&&t!=='regular')t='regular';document.documentElement.classList.add('theme-'+t);}catch(e){document.documentElement.classList.add('theme-regular');}})();`;
+
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<Theme>('regular');
-  const [mounted, setMounted] = useState(false);
+  const [loaded, setLoaded] = useState(false);
 
-  // Load theme from localStorage on mount
+  // Load the saved theme after hydration
   useEffect(() => {
-    setMounted(true);
     const savedTheme = localStorage.getItem('theme') as Theme;
     if (savedTheme && ['regular', 'dark', 'light'].includes(savedTheme)) {
       setTheme(savedTheme);
     }
+    setLoaded(true);
   }, []);
 
-  // Apply theme to document
+  // Apply theme to document and remember it
   useEffect(() => {
-    if (!mounted) return;
-    
+    if (!loaded) return;
     const html = document.documentElement;
-    
-    // Remove all theme classes
     html.classList.remove('theme-regular', 'theme-dark', 'theme-light');
-    
-    // Add current theme class
     html.classList.add(`theme-${theme}`);
-    
-    // Save to localStorage
     localStorage.setItem('theme', theme);
-  }, [theme, mounted]);
+  }, [theme, loaded]);
 
-  // Prevent flash of wrong theme
-  if (!mounted) {
-    return null;
-  }
-
+  // Always render children: returning null here used to hide the whole site from crawlers.
   return (
     <ThemeContext.Provider value={{ theme, setTheme }}>
       {children}
@@ -59,4 +54,3 @@ export function useTheme() {
   }
   return context;
 }
-

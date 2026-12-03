@@ -9,7 +9,8 @@ import { Footer } from '@/components/layout/Footer';
 import { WhatsAppButton } from '@/components/layout/WhatsAppButton';
 import { AccessibilityButton } from '@/components/layout/AccessibilityButton';
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
-import { EXPERTISE_ICONS } from '@/lib/constants';
+import { COMPANY, EXPERTISE_ICONS } from '@/lib/constants';
+import { RelatedProducts } from '@/components/sections/RelatedProducts';
 import { useTheme } from '@/context/ThemeContext';
 
 // Type for categories
@@ -558,12 +559,12 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
                     {(section.title || section.subtitle || section.text || section.links) && (
                     <div className="p-8">
                       {section.title && (
-                        <h3 className={`text-2xl font-bold mb-2 ${section.isPromo ? 'text-[#bf1a22]' : ''} ${!isDark ? 'text-[#1a1a1a]' : 'text-white'}`}>
+                        <h2 className={`text-2xl font-bold mb-2 ${section.isPromo ? 'text-[#bf1a22]' : ''} ${!isDark ? 'text-[#1a1a1a]' : 'text-white'}`}>
                           {section.title}
-                        </h3>
+                        </h2>
                       )}
                       {section.subtitle && (
-                        <p className={`font-semibold mb-4 ${section.isPromo ? 'text-4xl text-[#d97e00]' : 'text-[#d97e00]'}`}>{section.subtitle}</p>
+                        <p className={`font-semibold mb-4 ${section.isPromo ? 'text-4xl text-[#d97e00]' : isDark ? 'text-[#d97e00]' : 'text-[#a35f00]'}`}>{section.subtitle}</p>
                       )}
                       {section.text && (
                         <div className="prose prose-lg max-w-none text-right">
@@ -682,21 +683,39 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
               <p className={`text-base mb-6 ${!isDark ? 'text-[#555]' : 'text-white/70'}`}>
                 צרו קשר לקבלת הצעת מחיר מותאמת אישית
               </p>
-              <div className="flex gap-4 justify-center">
-                <button 
-                  onClick={navigateToContact}
-                  className="text-base font-bold px-8 py-3 rounded-xl bg-gradient-to-r from-[#d97e00] to-[#bf1a22] text-white hover:shadow-lg transition-all cursor-pointer"
-                  >
-                    צרו קשר
-                </button>
-                  <Link 
-                    href="/products" 
-                  className={`text-base font-bold px-8 py-3 rounded-xl transition-colors ${!isDark ? 'bg-gray-100 text-[#333] hover:bg-gray-200' : 'bg-white/10 text-white hover:bg-white/20'}`}
+              <div className="flex flex-col sm:flex-row flex-wrap gap-3 justify-center">
+                <a
+                  href={`tel:${COMPANY.phoneInternational}`}
+                  className="inline-flex items-center justify-center gap-2 text-base font-bold px-8 py-3 rounded-xl bg-gradient-to-r from-[#d97e00] to-[#bf1a22] text-white hover:shadow-lg transition-all"
                 >
-                  כל המוצרים
-                  </Link>
+                  התקשרו: <span dir="ltr">{COMPANY.phone}</span>
+                </a>
+                <a
+                  href={`${COMPANY.whatsapp}?text=${encodeURIComponent(`שלום, אשמח לקבל הצעת מחיר על ${product.title}.`)}`}
+                  target="_blank"
+                  rel="noopener"
+                  className="inline-flex items-center justify-center gap-2 text-base font-bold px-8 py-3 rounded-xl bg-[#1a7f4b] text-white hover:bg-[#146b3e] transition-colors"
+                >
+                  שלחו וואטסאפ על {product.title}
+                </a>
+                <button
+                  onClick={navigateToContact}
+                  className={`text-base font-bold px-8 py-3 rounded-xl transition-colors cursor-pointer ${!isDark ? 'bg-gray-100 text-[#333] hover:bg-gray-200' : 'bg-white/10 text-white hover:bg-white/20'}`}
+                >
+                  השאירו פרטים
+                </button>
               </div>
             </div>
+
+            <RelatedProducts currentSlug={product.slug} isDark={isDark} />
+            <p className="mt-8 text-center">
+              <Link
+                href="/products"
+                className={`font-semibold underline-offset-4 hover:underline ${!isDark ? 'text-[#b35f00]' : 'text-[#f5b24a]'}`}
+              >
+                לכל המוצרים והמערכות
+              </Link>
+            </p>
           </div>
         </section>
       </main>

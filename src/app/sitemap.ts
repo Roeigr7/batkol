@@ -1,42 +1,18 @@
-import { MetadataRoute } from 'next';
+import type { MetadataRoute } from 'next';
+import { EXPERTISE_ICONS } from '@/lib/constants';
+import { siteUrl } from '@/lib/seo';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = 'https://www.batkol.co.il';
-  
-  // Product page slugs
-  const productSlugs = [
-    'security-cameras',
-    'burglar-alarm',
-    'amplification',
-    'fire-detection',
-    'emergency-call',
-    'smoke-release',
-    'intercom',
-    'pa-equipment',
-    'bell-clocks',
-    'integrated-pa',
-  ];
-
-  const productPages = productSlugs.map((slug) => ({
-    url: `${baseUrl}/products/${slug}`,
-    lastModified: new Date(),
-    changeFrequency: 'monthly' as const,
-    priority: 0.7,
-  }));
-
+  const now = new Date();
   return [
-    {
-      url: baseUrl,
-      lastModified: new Date(),
-      changeFrequency: 'weekly',
-      priority: 1,
-    },
-    {
-      url: `${baseUrl}/products`,
-      lastModified: new Date(),
-      changeFrequency: 'weekly',
-      priority: 0.9,
-    },
-    ...productPages,
+    { url: siteUrl, lastModified: now, changeFrequency: 'monthly', priority: 1, images: [`${siteUrl}/og-image.png`] },
+    { url: `${siteUrl}/products`, lastModified: now, changeFrequency: 'monthly', priority: 0.9 },
+    ...EXPERTISE_ICONS.map((p) => ({
+      url: `${siteUrl}/products/${p.slug}`,
+      lastModified: now,
+      changeFrequency: 'monthly' as const,
+      priority: 0.8,
+      images: [`${siteUrl}${p.bg}`],
+    })),
   ];
 }

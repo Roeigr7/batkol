@@ -1,82 +1,38 @@
 import type { Metadata } from 'next';
-import { COMPANY } from './constants';
+import { COMPANY, EXPERTISE_ICONS } from './constants';
 
-const siteUrl = 'https://www.batkol.co.il';
+export const siteUrl = 'https://www.batkol.co.il';
+
+const DEFAULT_TITLE = `${COMPANY.name} | מערכות מתח נמוך, אבטחה וגילוי אש בבאר שבע`;
+const DEFAULT_DESCRIPTION =
+  'בת-קול: התקנה ותחזוקה של מצלמות אבטחה, גילוי פריצה, גילוי וכיבוי אש, כריזה, הגברה ואינטרקום בבאר שבע והדרום. מוסמכי מכון התקנים, מאז 1982. 08-6276698';
 
 export const siteMetadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: `${COMPANY.name} | מערכות מתח נמוך, אבטחה וגילוי אש בבאר שבע`,
+    default: DEFAULT_TITLE,
     template: `%s | ${COMPANY.name}`,
   },
-  description: COMPANY.description,
-  keywords: [
-    // Primary services
-    'מערכות מתח נמוך',
-    'מערכות אבטחה',
-    'מצלמות אבטחה',
-    'גילוי אש',
-    'כיבוי אש',
-    'מערכות כריזה',
-    'מערכות הגברה',
-    'אינטרקום',
-    'בקרת כניסה',
-    'גילוי פריצה',
-    'שעוני צלצולים',
-    'מערכות שחרור עשן',
-    'מערכות קריאת מצוקה',
-    // Technical terms
-    'מצלמות IP',
-    'מצלמות HD',
-    'DVR',
-    'NVR',
-    'מוקד אבטחה',
-    'גלאי עשן',
-    'גלאי תנועה',
-    'ספרינקלרים',
-    'לוחות בקרה',
-    // Location based
-    'בת-קול',
-    'באר שבע',
-    'דרום הארץ',
-    'נגב',
-    'ישראל',
-    // Certifications & trust signals
-    'מכון התקנים',
-    'מוסמך ת"י',
-    'תחזוקה שנתית',
-  ],
+  description: DEFAULT_DESCRIPTION,
+  applicationName: COMPANY.name,
   authors: [{ name: COMPANY.fullName }],
   creator: COMPANY.fullName,
   publisher: COMPANY.fullName,
-  formatDetection: {
-    email: true,
-    address: true,
-    telephone: true,
-  },
+  formatDetection: { email: false, address: false, telephone: true },
   openGraph: {
     type: 'website',
     locale: 'he_IL',
     url: siteUrl,
     siteName: COMPANY.name,
-    title: `${COMPANY.name} | מערכות מתח נמוך, אבטחה וגילוי אש`,
-    description: COMPANY.description,
-    images: [
-      {
-        url: `${siteUrl}/og-image.png`,
-        width: 1200,
-        height: 630,
-        alt: `${COMPANY.name} - ${COMPANY.tagline}`,
-        type: 'image/png',
-      },
-    ],
+    title: DEFAULT_TITLE,
+    description: DEFAULT_DESCRIPTION,
+    images: [{ url: '/og-image.png', width: 1200, height: 630, alt: `${COMPANY.name} - ${COMPANY.tagline}` }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: `${COMPANY.name} | מערכות מתח נמוך, אבטחה וגילוי אש`,
-    description: COMPANY.description,
-    images: [`${siteUrl}/og-image.png`],
-    creator: '@batkol',
+    title: DEFAULT_TITLE,
+    description: DEFAULT_DESCRIPTION,
+    images: ['/og-image.png'],
   },
   icons: {
     icon: [
@@ -85,6 +41,7 @@ export const siteMetadata: Metadata = {
     ],
     apple: '/apple-touch-icon.png',
   },
+  manifest: '/manifest.json',
   robots: {
     index: true,
     follow: true,
@@ -96,136 +53,136 @@ export const siteMetadata: Metadata = {
       'max-snippet': -1,
     },
   },
-  verification: {
-    // Add your verification codes here
-    // google: 'your-google-verification-code',
-  },
-  alternates: {
-    canonical: siteUrl,
-  },
-  category: 'technology',
+  ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+    ? { verification: { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION } }
+    : {}),
+  alternates: { canonical: '/' },
+  category: 'business',
 };
 
-// JSON-LD Structured Data
-export const organizationSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'Organization',
-  name: COMPANY.fullName,
-  alternateName: COMPANY.nameEn,
-  url: siteUrl,
-  logo: `${siteUrl}/logo-dark.png`,
-  description: COMPANY.description,
-  foundingDate: COMPANY.foundedYear.toString(),
-  address: {
-    '@type': 'PostalAddress',
-    streetAddress: COMPANY.address.street,
-    addressLocality: COMPANY.address.city,
-    addressCountry: 'IL',
-  },
-  contactPoint: {
-    '@type': 'ContactPoint',
-    telephone: COMPANY.phoneInternational,
-    email: COMPANY.email,
-    contactType: 'customer service',
-    availableLanguage: ['Hebrew', 'English'],
-    areaServed: 'IL',
-  },
-  sameAs: [
-    COMPANY.social.facebook,
-    COMPANY.social.linkedin,
-  ],
-};
-
-export const localBusinessSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'LocalBusiness',
-  name: COMPANY.fullName,
-  image: `${siteUrl}/logo-dark.png`,
-  '@id': siteUrl,
-  url: siteUrl,
-  telephone: COMPANY.phoneInternational,
-  email: COMPANY.email,
-  address: {
-    '@type': 'PostalAddress',
-    streetAddress: COMPANY.address.street,
-    addressLocality: COMPANY.address.city,
-    addressCountry: 'IL',
-    postalCode: '8489312',
-  },
-  geo: {
-    '@type': 'GeoCoordinates',
-    latitude: 31.2530,
-    longitude: 34.7915,
-  },
-  priceRange: '$$',
-  openingHoursSpecification: {
-    '@type': 'OpeningHoursSpecification',
-    dayOfWeek: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday'],
-    opens: '08:00',
-    closes: '17:00',
-  },
-  areaServed: [
-    {
-      '@type': 'City',
-      name: 'באר שבע',
+/** Per-product metadata: own title, description, canonical and share image. */
+export function productMetadata(slug: string): Metadata {
+  const p = EXPERTISE_ICONS.find((x) => x.slug === slug);
+  if (!p) return {};
+  const title = `${p.title} בבאר שבע והדרום`;
+  const description = `${p.description} התקנה, תחזוקה ושירות על ידי בת-קול, מוסמכי מכון התקנים מאז 1982. 08-6276698`;
+  const url = `/products/${p.slug}`;
+  return {
+    title: { absolute: `${title} | ${COMPANY.name}` },
+    description,
+    alternates: { canonical: url },
+    openGraph: {
+      type: 'website',
+      locale: 'he_IL',
+      url,
+      siteName: COMPANY.name,
+      title: `${title} | ${COMPANY.name}`,
+      description,
+      images: [{ url: p.bg, alt: p.title }],
     },
-    {
-      '@type': 'State',
-      name: 'Southern District, Israel',
-    },
-  ],
-  serviceType: [
-    'Security Systems Installation',
-    'Fire Detection Systems',
-    'PA Systems',
-    'CCTV Installation',
-    'Access Control Systems',
-    'Intercom Systems',
-    'Smoke Release Systems',
-  ],
-};
+    twitter: { card: 'summary_large_image', title: `${title} | ${COMPANY.name}`, description, images: [p.bg] },
+  };
+}
 
-export const servicesSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'Service',
-  serviceType: 'Security and Fire Detection Systems',
-  provider: {
-    '@type': 'Organization',
-    name: COMPANY.fullName,
-  },
-  areaServed: {
-    '@type': 'Country',
-    name: 'Israel',
-  },
-  hasOfferCatalog: {
-    '@type': 'OfferCatalog',
-    name: 'שירותי מתח נמוך',
-    itemListElement: [
+export function productSchema(slug: string) {
+  const p = EXPERTISE_ICONS.find((x) => x.slug === slug);
+  if (!p) return null;
+  const url = `${siteUrl}/products/${p.slug}`;
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
       {
-        '@type': 'Offer',
-        itemOffered: {
-          '@type': 'Service',
-          name: 'מערכות אבטחה',
-          description: 'מצלמות אבטחה, מערכות גילוי פריצה, בקרת כניסה ואינטרקום',
-        },
+        '@type': 'Service',
+        '@id': `${url}#service`,
+        name: p.title,
+        description: p.description,
+        url,
+        image: `${siteUrl}${p.bg}`,
+        serviceType: p.title,
+        provider: { '@id': `${siteUrl}/#business` },
+        areaServed: [
+          { '@type': 'City', name: 'באר שבע' },
+          { '@type': 'AdministrativeArea', name: 'מחוז הדרום' },
+        ],
       },
       {
-        '@type': 'Offer',
-        itemOffered: {
-          '@type': 'Service',
-          name: 'מערכות כריזה והגברה',
-          description: 'מערכות כריזה מקצועיות, הגברה לאירועים ומוסדות',
-        },
-      },
-      {
-        '@type': 'Offer',
-        itemOffered: {
-          '@type': 'Service',
-          name: 'גילוי וכיבוי אש',
-          description: 'מערכות גילוי אש, כיבוי אוטומטי ושחרור עשן',
-        },
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'דף הבית', item: siteUrl },
+          { '@type': 'ListItem', position: 2, name: 'מוצרים', item: `${siteUrl}/products` },
+          { '@type': 'ListItem', position: 3, name: p.title, item: url },
+        ],
       },
     ],
-  },
-};
+  };
+}
 
+export const siteSchema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': `${siteUrl}/#website`,
+      url: siteUrl,
+      name: COMPANY.name,
+      alternateName: COMPANY.nameEn,
+      inLanguage: 'he-IL',
+      publisher: { '@id': `${siteUrl}/#business` },
+    },
+    {
+      '@type': 'LocalBusiness',
+      '@id': `${siteUrl}/#business`,
+      name: COMPANY.fullName,
+      alternateName: [COMPANY.name, COMPANY.nameEn],
+      description: DEFAULT_DESCRIPTION,
+      url: siteUrl,
+      logo: `${siteUrl}/logo-dark.png`,
+      image: `${siteUrl}/og-image.png`,
+      telephone: COMPANY.phoneInternational,
+      email: COMPANY.email,
+      foundingDate: COMPANY.foundedYear.toString(),
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: COMPANY.address.street,
+        addressLocality: COMPANY.address.city,
+        postalCode: '8489312',
+        addressCountry: 'IL',
+      },
+      geo: { '@type': 'GeoCoordinates', latitude: 31.253, longitude: 34.7915 },
+      hasMap: COMPANY.wazeLink,
+      priceRange: '$$',
+      openingHoursSpecification: {
+        '@type': 'OpeningHoursSpecification',
+        dayOfWeek: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday'],
+        opens: '08:00',
+        closes: '17:00',
+      },
+      areaServed: [
+        { '@type': 'City', name: 'באר שבע' },
+        { '@type': 'AdministrativeArea', name: 'מחוז הדרום' },
+      ],
+      contactPoint: {
+        '@type': 'ContactPoint',
+        telephone: COMPANY.phoneInternational,
+        email: COMPANY.email,
+        contactType: 'customer service',
+        availableLanguage: ['Hebrew', 'English'],
+        areaServed: 'IL',
+      },
+      sameAs: [COMPANY.social.facebook, COMPANY.social.linkedin],
+      hasOfferCatalog: {
+        '@type': 'OfferCatalog',
+        name: 'מערכות מתח נמוך',
+        itemListElement: EXPERTISE_ICONS.map((p) => ({
+          '@type': 'Offer',
+          itemOffered: {
+            '@type': 'Service',
+            name: p.title,
+            description: p.description,
+            url: `${siteUrl}/products/${p.slug}`,
+          },
+        })),
+      },
+    },
+  ],
+};

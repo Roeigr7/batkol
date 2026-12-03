@@ -12,6 +12,7 @@ import { WhatsAppButton } from '@/components/layout/WhatsAppButton';
 import { AccessibilityButton } from '@/components/layout/AccessibilityButton';
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
 import { CustomersSlider } from '@/components/sections/CustomersSlider';
+import { FaqSection } from '@/components/sections/FaqSection';
 import { COMPANY, EXPERTISE_ICONS } from '@/lib/constants';
 import { useTheme } from '@/context/ThemeContext';
 
@@ -208,17 +209,17 @@ export default function Home() {
               <div className="flex items-center gap-6 sm:gap-10 justify-center lg:justify-start mb-[64px]">
                 <div className="text-center lg:text-right">
                   <div className="text-3xl sm:text-4xl font-bold bg-clip-text text-transparent" style={{backgroundImage: 'linear-gradient(135deg, #d97e00, #e8a030)'}}>40+</div>
-                  <div className="text-neutral-500 text-sm mt-1">שנות ניסיון</div>
+                  <div className={`text-sm mt-1 ${isLight ? 'text-neutral-600' : 'text-neutral-400'}`}>שנות ניסיון</div>
                 </div>
                 <div className="w-px h-12 sm:h-14" style={{background: 'linear-gradient(to bottom, transparent 0%, rgba(191,26,34,0.6) 50%, transparent 100%)'}}></div>
                 <div className="text-center lg:text-right">
                   <div className="text-3xl sm:text-4xl font-bold bg-clip-text text-transparent" style={{backgroundImage: 'linear-gradient(135deg, #d97e00, #e8a030)'}}>1000+</div>
-                  <div className="text-neutral-500 text-sm mt-1">פרויקטים</div>
+                  <div className={`text-sm mt-1 ${isLight ? 'text-neutral-600' : 'text-neutral-400'}`}>פרויקטים</div>
                 </div>
                 <div className="hidden md:block w-px h-12 sm:h-14" style={{background: 'linear-gradient(to bottom, transparent 0%, rgba(191,26,34,0.6) 50%, transparent 100%)'}}></div>
                 <div className="hidden md:block text-center lg:text-right">
                   <div className="text-3xl sm:text-4xl font-bold bg-clip-text text-transparent" style={{backgroundImage: 'linear-gradient(135deg, #d97e00, #e8a030)'}}>100%</div>
-                  <div className="text-neutral-500 text-sm mt-1">מקצועיות</div>
+                  <div className={`text-sm mt-1 ${isLight ? 'text-neutral-600' : 'text-neutral-400'}`}>מקצועיות</div>
                 </div>
               </div>
             </div>
@@ -243,7 +244,7 @@ export default function Home() {
         {/* Scroll Indicator */}
         <div className="absolute bottom-8 left-0 right-0 flex justify-center">
           <a href="#solutions" className="flex flex-col items-center gap-2 animate-bounce-subtle cursor-pointer hover:opacity-80 transition-opacity">
-            <span className="text-neutral-500 text-xs">גלול למטה</span>
+            <span className={`text-xs ${isLight ? 'text-neutral-600' : 'text-neutral-400'}`}>גלול למטה</span>
             <svg className="w-5 h-5 text-[#d97e00]" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
             </svg>
@@ -668,6 +669,9 @@ export default function Home() {
 
       {/* Customers Section */}
       <CustomersSlider />
+
+      {/* FAQ Section */}
+      <FaqSection />
 
       {/* Contact Section */}
       <section id="contact" className="relative min-h-[calc(100vh-80px)] py-24 overflow-hidden flex flex-col justify-center theme-contact-section">

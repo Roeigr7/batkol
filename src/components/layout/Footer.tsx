@@ -52,7 +52,7 @@ export function Footer() {
 
           {/* Quick Links */}
           <nav aria-label="Footer navigation">
-            <h4 className={`font-semibold mb-4 ${isLight ? 'text-neutral-900' : 'text-white'}`}>קישורים מהירים</h4>
+            <h2 className={`text-base font-semibold mb-4 ${isLight ? 'text-neutral-900' : 'text-white'}`}>קישורים מהירים</h2>
             <ul className="space-y-2">
               {NAV_LINKS.slice(0, 4).map((link) => (
                 <li key={link.href}>
@@ -70,7 +70,7 @@ export function Footer() {
           {/* Services - Combined on mobile */}
           <div className="md:contents">
             <div>
-              <h4 className={`font-semibold mb-4 ${isLight ? 'text-neutral-900' : 'text-white'}`}>מוצרים</h4>
+              <h2 className={`text-base font-semibold mb-4 ${isLight ? 'text-neutral-900' : 'text-white'}`}>מוצרים</h2>
               <ul className="space-y-2 grid grid-cols-2 md:grid-cols-1 gap-x-4 gap-y-2">
                 {SERVICES.map((service) => {
                   // Map service IDs to product slugs
@@ -116,7 +116,7 @@ export function Footer() {
 
             {/* More Services - Hidden on mobile */}
             <div className="hidden md:block">
-              <h4 className="font-semibold text-transparent mb-4 select-none" aria-hidden="true">&nbsp;</h4>
+              <div className="font-semibold text-transparent mb-4 select-none" aria-hidden="true">&nbsp;</div>
               <ul className="space-y-2">
                 {EXPERTISE_ICONS.slice(1, 5).map((item) => (
                   <li key={item.title}>
@@ -135,7 +135,7 @@ export function Footer() {
 
         {/* Bottom Bar */}
         <div className={`border-t pt-8 flex flex-col md:flex-row justify-between items-center gap-4 ${isLight ? 'border-neutral-300' : 'border-neutral-800'}`}>
-          <p className={`text-sm ${isLight ? 'text-neutral-500' : 'text-neutral-500'}`}>
+          <p className={`text-sm ${isLight ? 'text-neutral-600' : 'text-neutral-400'}`}>
             © {currentYear} {COMPANY.fullName}. כל הזכויות שמורות.
           </p>
           <div className="flex gap-4">

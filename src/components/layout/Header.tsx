@@ -86,9 +86,9 @@ export function Header() {
             </div>
 
             {/* Desktop Menu */}
-            <ul className="hidden lg:flex items-center gap-8" role="menubar">
+            <ul className="hidden lg:flex items-center gap-8">
               {NAV_LINKS.map((link) => (
-                <li key={link.href} role="none" className="relative">
+                <li key={link.href} className="relative">
                   {link.href === '/products' ? (
                     // Products with dropdown
                     <div 
@@ -101,7 +101,6 @@ export function Header() {
                         className={`font-medium transition-colors duration-200 hover:text-[#d97e00] flex items-center gap-1 ${
                           isLight ? 'text-neutral-700' : 'text-neutral-300'
                         }`}
-                        role="menuitem"
                       >
                         {link.label}
                         <svg 
@@ -213,7 +212,6 @@ export function Header() {
                       className={`font-medium transition-colors duration-200 hover:text-[#d97e00] ${
                         isLight ? 'text-neutral-700' : 'text-neutral-300'
                       }`}
-                      role="menuitem"
                     >
                       {link.label}
                     </a>
@@ -285,11 +283,10 @@ export function Header() {
                   isMenuOpen 
                     ? 'translate-y-0 opacity-100' 
                     : '-translate-y-2 opacity-0'
-                }`} 
-                role="menu"
+                }`}
               >
                 {NAV_LINKS.map((link, index) => (
-                  <li key={link.href} role="none">
+                  <li key={link.href}>
                     {link.href === '/products' ? (
                       // Products with expandable submenu
                       <div>
@@ -367,7 +364,6 @@ export function Header() {
                             ? 'text-neutral-600 hover:text-[#d97e00] hover:bg-neutral-100/70' 
                             : 'text-neutral-400 hover:text-[#d97e00] hover:bg-white/5'
                         }`}
-                        role="menuitem"
                         style={{
                           transitionDelay: isMenuOpen ? `${index * 40}ms` : '0ms'
                         }}
@@ -378,7 +374,7 @@ export function Header() {
                   </li>
                 ))}
                 {/* Mobile CTA */}
-                <li className="px-6 pt-3 pb-1" role="none">
+                <li className="px-6 pt-3 pb-1">
                   <a 
                     href={`tel:${COMPANY.phone}`} 
                     className="flex items-center justify-center gap-2 text-white px-5 py-3 rounded-lg font-semibold transition-all duration-200 hover:opacity-90 active:scale-[0.98]" 
