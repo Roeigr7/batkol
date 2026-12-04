@@ -169,7 +169,6 @@ export const siteSchema = {
         availableLanguage: ['Hebrew', 'English'],
         areaServed: 'IL',
       },
-      sameAs: [COMPANY.social.facebook, COMPANY.social.linkedin],
       hasOfferCatalog: {
         '@type': 'OfferCatalog',
         name: 'מערכות מתח נמוך',
