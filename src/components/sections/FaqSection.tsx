@@ -26,7 +26,7 @@ export function FaqSection() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} />
       <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-[#d97e00]/25 to-transparent" aria-hidden />
 
-      <div className="relative max-w-4xl mx-auto px-6 sm:px-8">
+      <div className="relative w-full max-w-4xl mx-auto px-6 sm:px-8">
         <div className="text-center mb-10 sm:mb-12">
           <span className="inline-block px-4 py-1.5 rounded-full text-sm font-semibold mb-4 bg-gradient-to-r from-[#d97e00]/10 to-[#bf1a22]/10 text-[#d97e00] border border-[#d97e00]/20">
             שאלות נפוצות

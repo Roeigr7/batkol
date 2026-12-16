@@ -10,7 +10,8 @@ export const COLORS = {
 export const COMPANY = {
   name: 'בת-קול',
   nameEn: 'Bat-Kol',
-  fullName: 'בת-קול בע״מ',
+  fullName: 'ב.ק. בת-קול בע״מ',
+  legalName: 'ב.ק. בת-קול בע"מ',
   tagline: 'מומחים במערכות מתח נמוך מאז 1982',
   description: 'בת-קול בע״מ - מומחים במערכות מתח נמוך, אבטחה, כריזה, הגברה, גילוי וכיבוי אש באזור באר שבע והדרום. מוסמכי מכון התקנים הישראלי. שירות מקצועי מאז 1982.',
   foundedYear: 1982,
@@ -18,7 +19,10 @@ export const COMPANY = {
   phoneInternational: '+97286276698',
   email: 'bk@batkol.co.il',
   whatsapp: 'https://wa.me/972523920423',
-  wazeLink: 'https://waze.com/ul?q=רחוב הנגרים 1/5 באר שבע',
+  wazeLink: 'https://waze.com/ul?ll=31.2431512%2C34.8053379&navigate=yes',
+  mapsLink: 'https://maps.google.com/?cid=6366854564929243716',
+  geo: { lat: 31.2431512, lng: 34.8053379 },
+  rating: { value: 4.3, count: 15 },
   address: {
     street: 'רחוב הנגרים 1/5',
     city: 'באר שבע',
@@ -34,6 +38,17 @@ export const COMPANY = {
     linkedin: 'https://linkedin.com/company/batkol',
   },
 } as const;
+
+// Public Google reviews of ב.ק. בת-קול (texts copied verbatim from the Google Business Profile, names shortened)
+export const REVIEWS = [
+  { name: 'סלימאן א.', rating: 5, text: 'יבואנים של מערכות כריזה מתקדמות ומחירים טובים לצרכן' },
+  { name: 'יוסי ס.', rating: 5, text: 'שירות מצויין , מבחר פריטים נרחב' },
+  { name: 'שלומי מ.', rating: 5, text: 'שירות ללא תחרות' },
+  { name: 'שאקר א.', rating: 5, text: 'שירות מצויין' },
+  { name: 'Josh H. Productions', rating: 5, text: 'מקצועי' },
+  { name: 'טלעת א.', rating: 5, text: 'שירות נעים' },
+  { name: 'מועד מ.', rating: 4, text: 'חברה להתקנת ומיכרה ציוד תקשורת וגילוי אש' },
+] as const;
 
 // Customer logos for testimonials
 export const CUSTOMERS = [

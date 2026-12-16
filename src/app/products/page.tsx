@@ -5,7 +5,13 @@ import Link from "next/link";
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { WhatsAppButton } from '@/components/layout/WhatsAppButton';
-import { AccessibilityButton } from '@/components/layout/AccessibilityButton';
+import dynamic from 'next/dynamic';
+
+// Loaded after hydration: the widget is not needed for the first paint and is large
+const AccessibilityButton = dynamic(
+  () => import('@/components/layout/AccessibilityButton').then((m) => m.AccessibilityButton),
+  { ssr: false }
+);
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
 import { EXPERTISE_ICONS } from '@/lib/constants';
 import { useTheme } from '@/context/ThemeContext';
@@ -165,7 +171,7 @@ export default function ProductsPage() {
 
                   {/* Content */}
                   <div className="absolute bottom-0 right-0 left-0 p-5 sm:p-6 z-20">
-                    <h3 className="text-xl sm:text-2xl font-bold text-white mb-2 drop-shadow-lg">{item.title}</h3>
+                    <h2 className="text-xl sm:text-2xl font-bold text-white mb-2 drop-shadow-lg">{item.title}</h2>
                     <p className="text-neutral-200 text-sm sm:text-base leading-relaxed drop-shadow-md">{item.description}</p>
                   </div>
                 </Link>

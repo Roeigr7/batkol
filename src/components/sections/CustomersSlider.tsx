@@ -99,7 +99,7 @@ export function CustomersSlider() {
           {/* Navigation Arrow - Left */}
           <button 
             onClick={handlePrev}
-            className={`absolute left-0 top-1/2 -translate-y-1/2 z-10 w-7 h-7 sm:w-8 sm:h-8 md:w-12 md:h-12 rounded-full flex items-center justify-center transition-all duration-300 hover:scale-110 cursor-pointer shadow-lg hover:shadow-xl border ${
+            className={`absolute left-0 top-1/2 -translate-y-1/2 z-10 hidden md:flex md:w-12 md:h-12 rounded-full items-center justify-center transition-all duration-300 hover:scale-110 cursor-pointer shadow-lg hover:shadow-xl border ${
               isDark 
                 ? 'bg-neutral-800 text-neutral-300 border-neutral-600 hover:border-[#d97e00]' 
                 : 'bg-white text-neutral-600 border-neutral-200'
@@ -114,7 +114,7 @@ export function CustomersSlider() {
           {/* Navigation Arrow - Right */}
           <button 
             onClick={handleNext}
-            className={`absolute right-0 top-1/2 -translate-y-1/2 z-10 w-7 h-7 sm:w-8 sm:h-8 md:w-12 md:h-12 rounded-full flex items-center justify-center transition-all duration-300 hover:scale-110 cursor-pointer shadow-lg hover:shadow-xl border ${
+            className={`absolute right-0 top-1/2 -translate-y-1/2 z-10 hidden md:flex md:w-12 md:h-12 rounded-full items-center justify-center transition-all duration-300 hover:scale-110 cursor-pointer shadow-lg hover:shadow-xl border ${
               isDark 
                 ? 'bg-neutral-800 text-neutral-300 border-neutral-600 hover:border-[#d97e00]' 
                 : 'bg-white text-neutral-600 border-neutral-200'
@@ -127,7 +127,7 @@ export function CustomersSlider() {
           </button>
 
           {/* Slider Container */}
-          <div className="mx-9 sm:mx-10 md:mx-16">
+          <div className="md:mx-16">
             <Swiper
               onSwiper={(swiper) => { swiperRef.current = swiper; }}
               modules={[Navigation, Autoplay]}

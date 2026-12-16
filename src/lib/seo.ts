@@ -3,9 +3,9 @@ import { COMPANY, EXPERTISE_ICONS } from './constants';
 
 export const siteUrl = 'https://www.batkol.co.il';
 
-const DEFAULT_TITLE = `${COMPANY.name} | מערכות מתח נמוך, אבטחה וגילוי אש בבאר שבע`;
+const DEFAULT_TITLE = `מערכות גילוי אש, כריזה ואבטחה בבאר שבע | ${COMPANY.fullName}`;
 const DEFAULT_DESCRIPTION =
-  'בת-קול: התקנה ותחזוקה של מצלמות אבטחה, גילוי פריצה, גילוי וכיבוי אש, כריזה, הגברה ואינטרקום בבאר שבע והדרום. מוסמכי מכון התקנים, מאז 1982. 08-6276698';
+  'ב.ק. בת-קול: מערכות גילוי אש, כיבוי אש, כריזת חירום, הגברה, אזעקה, מצלמות, אינטרקום ובקרת כניסה בבאר שבע והדרום. מוסמכי מכון התקנים, מאז 1982. 08-6276698';
 
 export const siteMetadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -133,7 +133,8 @@ export const siteSchema = {
       '@type': 'LocalBusiness',
       '@id': `${siteUrl}/#business`,
       name: COMPANY.fullName,
-      alternateName: [COMPANY.name, COMPANY.nameEn],
+      legalName: COMPANY.legalName,
+      alternateName: [COMPANY.name, COMPANY.nameEn, 'בת-קול בע״מ'],
       description: DEFAULT_DESCRIPTION,
       url: siteUrl,
       logo: `${siteUrl}/logo-dark.png`,
@@ -145,11 +146,14 @@ export const siteSchema = {
         '@type': 'PostalAddress',
         streetAddress: COMPANY.address.street,
         addressLocality: COMPANY.address.city,
+        addressRegion: 'מחוז הדרום',
         postalCode: '8489312',
         addressCountry: 'IL',
       },
-      geo: { '@type': 'GeoCoordinates', latitude: 31.253, longitude: 34.7915 },
-      hasMap: COMPANY.wazeLink,
+      geo: { '@type': 'GeoCoordinates', latitude: COMPANY.geo.lat, longitude: COMPANY.geo.lng },
+      hasMap: COMPANY.mapsLink,
+      sameAs: [COMPANY.mapsLink],
+      knowsAbout: ['מערכות גילוי אש', 'כיבוי אש', 'כריזת חירום', 'מערכות הגברה', 'מערכות אזעקה', 'מצלמות אבטחה', 'אינטרקום', 'בקרת כניסה'],
       priceRange: '$$',
       openingHoursSpecification: {
         '@type': 'OpeningHoursSpecification',

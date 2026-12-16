@@ -75,11 +75,11 @@ export function Header() {
                 onClick={(e) => handleHashNavigation(e, '/#home')}
               >
                 <Image
-                  src={isLight ? "/logo-dark.png" : "/logo-white.png"}
+                  src={isLight ? "/logo-dark.svg" : "/logo-white.svg"}
                   alt={`${COMPANY.name} לוגו`}
-                  width={56}
-                  height={22}
-                  className="h-5 w-auto"
+                  width={68}
+                  height={28}
+                  className="h-7 w-auto"
                   priority
                 />
               </a>

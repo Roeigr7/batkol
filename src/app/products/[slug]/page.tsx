@@ -7,7 +7,13 @@ import { notFound } from 'next/navigation';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { WhatsAppButton } from '@/components/layout/WhatsAppButton';
-import { AccessibilityButton } from '@/components/layout/AccessibilityButton';
+import dynamic from 'next/dynamic';
+
+// Loaded after hydration: the widget is not needed for the first paint and is large
+const AccessibilityButton = dynamic(
+  () => import('@/components/layout/AccessibilityButton').then((m) => m.AccessibilityButton),
+  { ssr: false }
+);
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
 import { COMPANY, EXPERTISE_ICONS } from '@/lib/constants';
 import { RelatedProducts } from '@/components/sections/RelatedProducts';
@@ -214,9 +220,9 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
                 <aside className="lg:w-72 flex-shrink-0">
                   <div className={`sticky top-24 rounded-2xl shadow-lg overflow-hidden ${!isDark ? 'bg-white border border-gray-100' : 'bg-[#252525] border border-white/10'}`}>
                     <div className={`px-5 py-4 border-b ${!isDark ? 'bg-gradient-to-r from-[#d97e00]/5 to-white border-gray-100' : 'bg-gradient-to-r from-[#d97e00]/10 to-[#252525] border-white/10'}`}>
-                      <h3 className={`text-base font-bold ${!isDark ? 'text-[#1a1a1a]' : 'text-white'}`}>
+                      <h2 className={`text-base font-bold ${!isDark ? 'text-[#1a1a1a]' : 'text-white'}`}>
                         קטגוריות מוצרים
-                      </h3>
+                      </h2>
                     </div>
                     <nav className="max-h-[70vh] overflow-y-auto">
                       {/* Render category groups with titles */}
@@ -677,9 +683,9 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
                 </svg>
               </div>
-              <h3 className={`text-xl font-bold mb-2 ${!isDark ? 'text-[#1a1a1a]' : 'text-white'}`}>
+              <h2 className={`text-xl font-bold mb-2 ${!isDark ? 'text-[#1a1a1a]' : 'text-white'}`}>
                 מעוניינים במוצר?
-                </h3>
+                </h2>
               <p className={`text-base mb-6 ${!isDark ? 'text-[#555]' : 'text-white/70'}`}>
                 צרו קשר לקבלת הצעת מחיר מותאמת אישית
               </p>

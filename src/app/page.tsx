@@ -9,9 +9,16 @@ import type { Swiper as SwiperType } from 'swiper';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { WhatsAppButton } from '@/components/layout/WhatsAppButton';
-import { AccessibilityButton } from '@/components/layout/AccessibilityButton';
+import dynamic from 'next/dynamic';
+
+// Loaded after hydration: the widget is not needed for the first paint and is large
+const AccessibilityButton = dynamic(
+  () => import('@/components/layout/AccessibilityButton').then((m) => m.AccessibilityButton),
+  { ssr: false }
+);
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
 import { CustomersSlider } from '@/components/sections/CustomersSlider';
+import { ReviewsSlider } from '@/components/sections/ReviewsSlider';
 import { FaqSection } from '@/components/sections/FaqSection';
 import { COMPANY, EXPERTISE_ICONS } from '@/lib/constants';
 import { useTheme } from '@/context/ThemeContext';
@@ -227,10 +234,10 @@ export default function Home() {
             {/* Logo */}
             <div className="order-1 lg:order-2 flex flex-col items-center justify-start lg:mt-[120px]">
               <Image
-                src={isLight ? "/logo-dark.png" : "/logo-white.png"}
+                src={isLight ? "/logo-dark.svg" : "/logo-white.svg"}
                 alt="בת-קול"
                 width={415}
-                height={168}
+                height={172}
                 className="w-full max-w-[275px] md:max-w-[415px] h-auto"
                 priority
               />
@@ -328,7 +335,7 @@ export default function Home() {
         </div>
 
         {/* Section Header */}
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 md:px-8">
+        <div className="relative w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-8">
           <div className="text-center mb-8 sm:mb-12 md:mb-16">
             <span className="inline-block px-3 sm:px-4 py-1 sm:py-1.5 rounded-full text-xs sm:text-sm font-semibold mb-3 sm:mb-4 bg-gradient-to-r from-[#d97e00]/10 to-[#bf1a22]/10 border border-[#d97e00]/25 text-[#d97e00]">הפתרונות שלנו</span>
             <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-neutral-800 theme-section-title mt-2 sm:mt-3 mb-3 sm:mb-4">מומחים במערכות מתח נמוך</h2>
@@ -337,15 +344,15 @@ export default function Home() {
         </div>
 
         {/* Swiper Container with Arrows */}
-        <div className="relative z-10 max-w-[90rem] mx-auto px-2 sm:px-4 md:px-6">
-          <div className="flex items-center gap-2 sm:gap-4 md:gap-6 lg:gap-8">
+        <div className="relative z-10 w-full max-w-[90rem] mx-auto px-4 md:px-6">
+          <div className="flex items-center justify-center gap-2 sm:gap-4 md:gap-6 lg:gap-8">
             {/* Navigation Arrow - Right */}
             <button 
               type="button"
               onClick={() => {
                 servicesSwiperRef.current?.slidePrev();
               }}
-              className="theme-nav-button relative z-20 flex-shrink-0 w-7 h-7 sm:w-8 sm:h-8 md:w-12 md:h-12 rounded-full border border-neutral-300 hover:border-[#d97e00] bg-white/90 hover:bg-white shadow-md flex items-center justify-center text-neutral-600 hover:text-[#d97e00] transition-all cursor-pointer"
+              className="theme-nav-button relative z-20 flex-shrink-0 hidden md:flex md:w-12 md:h-12 rounded-full border border-neutral-300 hover:border-[#d97e00] bg-white/90 hover:bg-white shadow-md items-center justify-center text-neutral-600 hover:text-[#d97e00] transition-all cursor-pointer"
               aria-label="הקודם"
             >
               <svg className="w-3 h-3 sm:w-4 sm:h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -354,7 +361,7 @@ export default function Home() {
             </button>
 
             {/* Swiper Slider */}
-            <div className="flex-1 min-w-0 max-w-[70vw] overflow-hidden">
+            <div className="flex-1 min-w-0 md:max-w-[70vw] overflow-hidden">
               <Swiper
               onSwiper={(swiper) => { servicesSwiperRef.current = swiper; }}
               modules={[Autoplay, Pagination, Navigation, EffectFade]}
@@ -394,7 +401,7 @@ export default function Home() {
                 <SwiperSlide key={`expertise-${index}`}>
                   <Link
                     href={`/products/${icon.slug}`}
-                    className="group relative block rounded-2xl overflow-hidden border border-neutral-700/80 hover:border-[#d97e00]/50 max-h-[200px] min-[500px]:max-h-none h-[260px] sm:h-[280px] md:h-[320px] bg-neutral-900 transition-[border-color] duration-500 hover:shadow-2xl hover:shadow-[#d97e00]/10 cursor-pointer"
+                    className="group relative block rounded-2xl overflow-hidden border border-neutral-700/80 hover:border-[#d97e00]/50 h-[260px] sm:h-[280px] md:h-[320px] bg-neutral-900 transition-[border-color] duration-500 hover:shadow-2xl hover:shadow-[#d97e00]/10 cursor-pointer"
                   >
                     {/* Background Image Container - GPU accelerated */}
                     <div className="absolute inset-0 overflow-hidden">
@@ -460,7 +467,7 @@ export default function Home() {
               onClick={() => {
                 servicesSwiperRef.current?.slideNext();
               }}
-              className="theme-nav-button relative z-20 flex-shrink-0 w-7 h-7 sm:w-8 sm:h-8 md:w-12 md:h-12 rounded-full border border-neutral-300 hover:border-[#d97e00] bg-white/90 hover:bg-white shadow-md flex items-center justify-center text-neutral-600 hover:text-[#d97e00] transition-all cursor-pointer"
+              className="theme-nav-button relative z-20 flex-shrink-0 hidden md:flex md:w-12 md:h-12 rounded-full border border-neutral-300 hover:border-[#d97e00] bg-white/90 hover:bg-white shadow-md items-center justify-center text-neutral-600 hover:text-[#d97e00] transition-all cursor-pointer"
               aria-label="הבא"
             >
               <svg className="w-3 h-3 sm:w-4 sm:h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -570,14 +577,14 @@ export default function Home() {
         </div>
 
         {/* Section Header */}
-        <div className="relative max-w-7xl mx-auto px-6 sm:px-8 mb-12">
+        <div className="relative w-full max-w-7xl mx-auto px-6 sm:px-8 mb-12">
           <div className="text-center">
             <span className="inline-block px-4 py-1.5 rounded-full text-sm font-semibold mb-4" style={{background: 'linear-gradient(135deg, rgba(217, 126, 0, 0.2), rgba(191, 26, 34, 0.2))', border: '1px solid rgba(217, 126, 0, 0.3)', color: '#d97e00'}}>אודות החברה</span>
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white theme-about-title mt-3 mb-4">בת-קול בע״מ</h2>
           </div>
         </div>
 
-        <div className="relative max-w-7xl mx-auto px-6 sm:px-8">
+        <div className="relative w-full max-w-7xl mx-auto px-6 sm:px-8">
           <div className="grid lg:grid-cols-2 gap-12 items-start">
             {/* Description - Right side in RTL */}
             <div>
@@ -670,6 +677,9 @@ export default function Home() {
       {/* Customers Section */}
       <CustomersSlider />
 
+      {/* Google Reviews Section */}
+      <ReviewsSlider />
+
       {/* FAQ Section */}
       <FaqSection />
 
@@ -733,7 +743,7 @@ export default function Home() {
         </div>
 
         {/* Section Header */}
-        <div className="relative max-w-7xl mx-auto px-6 sm:px-8 mb-12">
+        <div className="relative w-full max-w-7xl mx-auto px-6 sm:px-8 mb-12">
           <div className="text-center">
             <span className="inline-block px-4 py-1.5 rounded-full text-sm font-semibold mb-4 bg-gradient-to-r from-[#d97e00]/10 to-[#bf1a22]/10 text-[#d97e00] border border-[#d97e00]/20">צור קשר</span>
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-neutral-900 theme-section-title mt-3 mb-4">נשמח לעמוד לשירותכם</h2>
@@ -741,7 +751,7 @@ export default function Home() {
           </div>
         </div>
 
-        <div className="relative max-w-7xl mx-auto px-6 sm:px-8">
+        <div className="relative w-full max-w-7xl mx-auto px-6 sm:px-8">
           <div className="grid lg:grid-cols-2 gap-12">
             <div>
               <div className="space-y-6">
@@ -809,7 +819,7 @@ export default function Home() {
             </div>
 
             {/* Contact Form */}
-            <div className="theme-form-card bg-white rounded-3xl p-8 shadow-2xl border border-neutral-100">
+            <div className="theme-form-card bg-white rounded-3xl p-5 sm:p-8 shadow-2xl border border-neutral-100">
               <h3 className="text-xl sm:text-2xl font-bold text-neutral-900 theme-form-title mb-6">השאירו פרטים</h3>
               
               {formStatus === 'success' ? (
