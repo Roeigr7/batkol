@@ -350,10 +350,10 @@ export default function Home() {
             <button 
               type="button"
               onClick={() => {
-                servicesSwiperRef.current?.slidePrev();
+                servicesSwiperRef.current?.slideNext();
               }}
               className="theme-nav-button relative z-20 flex-shrink-0 hidden md:flex md:w-12 md:h-12 rounded-full border border-neutral-300 hover:border-[#d97e00] bg-white/90 hover:bg-white shadow-md items-center justify-center text-neutral-600 hover:text-[#d97e00] transition-all cursor-pointer"
-              aria-label="הקודם"
+              aria-label="הבא"
             >
               <svg className="w-3 h-3 sm:w-4 sm:h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
@@ -465,10 +465,10 @@ export default function Home() {
             <button 
               type="button"
               onClick={() => {
-                servicesSwiperRef.current?.slideNext();
+                servicesSwiperRef.current?.slidePrev();
               }}
               className="theme-nav-button relative z-20 flex-shrink-0 hidden md:flex md:w-12 md:h-12 rounded-full border border-neutral-300 hover:border-[#d97e00] bg-white/90 hover:bg-white shadow-md items-center justify-center text-neutral-600 hover:text-[#d97e00] transition-all cursor-pointer"
-              aria-label="הבא"
+              aria-label="הקודם"
             >
               <svg className="w-3 h-3 sm:w-4 sm:h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
