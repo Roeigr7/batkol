@@ -98,13 +98,13 @@ export function CustomersSlider() {
         <div className="relative">
           {/* Navigation Arrow - Left */}
           <button 
-            onClick={handlePrev}
+            onClick={handleNext}
             className={`absolute left-0 top-1/2 -translate-y-1/2 z-10 hidden md:flex md:w-12 md:h-12 rounded-full items-center justify-center transition-all duration-300 hover:scale-110 cursor-pointer shadow-lg hover:shadow-xl border ${
               isDark 
                 ? 'bg-neutral-800 text-neutral-300 border-neutral-600 hover:border-[#d97e00]' 
                 : 'bg-white text-neutral-600 border-neutral-200'
             }`}
-            aria-label="הקודם"
+            aria-label="הבא"
           >
             <svg className="w-3 h-3 sm:w-4 sm:h-4 md:w-6 md:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15 19l-7-7 7-7" />
@@ -113,13 +113,13 @@ export function CustomersSlider() {
 
           {/* Navigation Arrow - Right */}
           <button 
-            onClick={handleNext}
+            onClick={handlePrev}
             className={`absolute right-0 top-1/2 -translate-y-1/2 z-10 hidden md:flex md:w-12 md:h-12 rounded-full items-center justify-center transition-all duration-300 hover:scale-110 cursor-pointer shadow-lg hover:shadow-xl border ${
               isDark 
                 ? 'bg-neutral-800 text-neutral-300 border-neutral-600 hover:border-[#d97e00]' 
                 : 'bg-white text-neutral-600 border-neutral-200'
             }`}
-            aria-label="הבא"
+            aria-label="הקודם"
           >
             <svg className="w-3 h-3 sm:w-4 sm:h-4 md:w-6 md:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />

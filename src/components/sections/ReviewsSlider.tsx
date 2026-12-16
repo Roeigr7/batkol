@@ -55,12 +55,12 @@ export function ReviewsSlider() {
         </div>
 
         <div className="relative">
-          <button type="button" onClick={() => swiperRef.current?.slidePrev()} className={`${arrow} left-0`} aria-label="הביקורת הקודמת">
+          <button type="button" onClick={() => swiperRef.current?.slideNext()} className={`${arrow} left-0`} aria-label="הביקורת הבאה">
             <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15 19l-7-7 7-7" />
             </svg>
           </button>
-          <button type="button" onClick={() => swiperRef.current?.slideNext()} className={`${arrow} right-0`} aria-label="הביקורת הבאה">
+          <button type="button" onClick={() => swiperRef.current?.slidePrev()} className={`${arrow} right-0`} aria-label="הביקורת הקודמת">
             <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
             </svg>
