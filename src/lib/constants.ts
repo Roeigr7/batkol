@@ -1,39 +1,49 @@
-// Brand Colors
-export const COLORS = {
-  primary: '#d97e00',
-  secondary: '#bf1a22',
-  dark: '#171717',
-  light: '#ffffff',
-} as const;
-
-// Company Information
+// Company Information (NAP kept identical to the Google Business Profile)
 export const COMPANY = {
   name: 'בת-קול',
   nameEn: 'Bat-Kol',
-  fullName: 'בת-קול בע״מ',
-  tagline: 'מומחים במערכות מתח נמוך מאז 1982',
-  description: 'בת-קול בע״מ - מומחים במערכות מתח נמוך, אבטחה, כריזה, הגברה, גילוי וכיבוי אש באזור באר שבע והדרום. מוסמכי מכון התקנים הישראלי. שירות מקצועי מאז 1982.',
+  fullName: 'ב.ק. בת-קול בע״מ',
+  legalName: 'ב.ק. בת-קול בע"מ',
+  tagline: 'מערכות גילוי אש, כריזה ואבטחה מאז 1982',
+  description:
+    'ב.ק. בת-קול בע״מ מבאר שבע: מערכות גילוי אש, כיבוי אש, כריזת חירום, הגברה, אזעקה, אינטרקום ובקרת כניסה. התקנה, תחזוקה ושירות לעסקים, מוסדות ובתים בדרום מאז 1982.',
   foundedYear: 1982,
-  phone: '08-6276698',
-  phoneInternational: '+97286276698',
+  phone: '08-627-6698',
+  phoneHref: 'tel:+97286276698',
+  phoneInternational: '+972-8-627-6698',
   email: 'bk@batkol.co.il',
+  whatsappDisplay: '052-392-0423',
   whatsapp: 'https://wa.me/972523920423',
-  wazeLink: 'https://waze.com/ul?q=רחוב הנגרים 1/5 באר שבע',
+  geo: { lat: 31.2431512, lng: 34.8053379 },
+  wazeLink: 'https://waze.com/ul?ll=31.2431512%2C34.8053379&navigate=yes',
+  mapsLink: 'https://maps.google.com/?cid=6366854564929243716',
   address: {
-    street: 'רחוב הנגרים 1/5',
+    street: 'הנגרים 1/5',
     city: 'באר שבע',
+    zip: '8489312',
     country: 'ישראל',
     full: 'רחוב הנגרים 1/5, באר שבע',
   },
   hours: {
-    days: 'ראשון - חמישי',
-    time: '08:00 - 17:00',
+    days: 'ראשון עד חמישי',
+    time: '08:00 עד 17:00',
   },
-  social: {
-    facebook: 'https://facebook.com/batkol.ltd',
-    linkedin: 'https://linkedin.com/company/batkol',
-  },
+  rating: { value: 4.3, count: 15 },
 } as const;
+
+/**
+ * Google reviews, copied word for word from the public Google Business Profile
+ * (checked 16.12.2026). To add a review: paste its exact text, author and star rating.
+ */
+export const REVIEWS = [
+  { author: 'סלימאן א.', rating: 5, text: 'יבואנים של מערכות כריזה מתקדמות ומחירים טובים לצרכן', when: 'לפני 6 שנים' },
+  { author: 'יוסי ס.', rating: 5, text: 'שירות מצויין , מבחר פריטים נרחב', when: 'לפני 5 שנים' },
+  { author: 'שלומי מ.', rating: 5, text: 'שירות ללא תחרות', when: 'לפני 6 שנים' },
+  { author: 'שאקר א.', rating: 5, text: 'שירות מצויין', when: 'לפני 3 שנים' },
+  { author: 'Josh H. Productions', rating: 5, text: 'מקצועי', when: 'לפני 5 שנים' },
+  { author: 'טלעת א.', rating: 5, text: 'שירות נעים', when: 'לפני 6 שנים' },
+  { author: 'מועד מ.', rating: 4, text: 'חברה להתקנת ומיכרה ציוד תקשורת וגילוי אש', when: 'לפני 6 שנים' },
+] as const;
 
 // Customer logos for testimonials
 export const CUSTOMERS = [
@@ -50,10 +60,11 @@ export const CUSTOMERS = [
 
 // Navigation Links
 export const NAV_LINKS = [
-  { href: '/#home', label: 'דף הבית' },
-  { href: '/#solutions', label: 'הפתרונות שלנו' },
+  { href: '/#services', label: 'שירותים' },
   { href: '/products', label: 'מוצרים' },
   { href: '/#about', label: 'אודות' },
+  { href: '/#reviews', label: 'ביקורות' },
+  { href: '/#faq', label: 'שאלות נפוצות' },
   { href: '/#contact', label: 'צור קשר' },
 ] as const;
 
@@ -2217,52 +2228,5 @@ export const EXPERTISE_ICONS = [
       { name: 'ממשק גילוי אש', description: 'חיבור למרכזיית אש קיימת' },
     ]
   },
-] as const;
-
-// Main Services
-export const SERVICES = [
-  {
-    id: 'security',
-    title: 'מערכות אבטחה',
-    description: 'מצלמות אבטחה, מערכות גילוי פריצה, בקרת כניסה ואינטרקום',
-    icon: 'shield',
-  },
-  {
-    id: 'pa',
-    title: 'כריזה והגברה',
-    description: 'מערכות כריזה מקצועיות, הגברה לאירועים ומוסדות',
-    icon: 'speaker',
-  },
-  {
-    id: 'fire',
-    title: 'גילוי וכיבוי אש',
-    description: 'מערכות גילוי אש, כיבוי אוטומטי ושחרור עשן',
-    icon: 'fire',
-  },
-  {
-    id: 'maintenance',
-    title: 'תחזוקה',
-    description: 'שירותי תחזוקה מקיפים לכל סוגי המערכות',
-    icon: 'wrench',
-  },
-] as const;
-
-// Contact Form Service Options
-export const SERVICE_OPTIONS = [
-  { value: '', label: 'בחר סוג שירות' },
-  { value: 'security', label: 'מערכות אבטחה' },
-  { value: 'pa', label: 'כריזה והגברה' },
-  { value: 'fire', label: 'גילוי וכיבוי אש' },
-  { value: 'maintenance', label: 'תחזוקה' },
-  { value: 'other', label: 'אחר' },
-] as const;
-
-// Why Choose Us Points
-export const WHY_CHOOSE_US = [
-  'ניסיון של למעלה מ-40 שנה',
-  'מוסמכי מכון התקנים הישראלי',
-  'צוות טכנאים מקצועי ומיומן',
-  'שירות אמין ומהיר',
-  'אחריות מלאה על כל עבודה',
 ] as const;
 

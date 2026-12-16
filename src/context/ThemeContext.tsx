@@ -25,6 +25,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const savedTheme = localStorage.getItem('theme') as Theme;
     if (savedTheme && ['regular', 'dark', 'light'].includes(savedTheme)) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- restore the saved theme after hydration
       setTheme(savedTheme);
     }
     setLoaded(true);

@@ -1,15 +1,21 @@
 {
-  "name": "בת-קול - מערכות מתח נמוך",
+  "name": "ב.ק. בת-קול: גילוי אש, כריזה ואבטחה בבאר שבע",
   "short_name": "בת-קול",
-  "description": "מומחים במערכות מתח נמוך, אבטחה וגילוי אש באזור באר שבע והדרום מאז 1982. מוסמכי מכון התקנים הישראלי.",
+  "description": "מערכות גילוי אש, כיבוי אש, כריזת חירום, הגברה, אזעקה, אינטרקום ובקרת כניסה בבאר שבע והדרום מאז 1982.",
   "start_url": "/",
   "id": "/",
   "display": "standalone",
-  "background_color": "#171717",
-  "theme_color": "#d97e00",
+  "background_color": "#121110",
+  "theme_color": "#121110",
   "orientation": "portrait-primary",
   "scope": "/",
   "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
     {
       "src": "/android-chrome-192x192.png",
       "sizes": "192x192",
@@ -31,7 +37,10 @@
   ],
   "lang": "he",
   "dir": "rtl",
-  "categories": ["business", "security"],
+  "categories": [
+    "business",
+    "security"
+  ],
   "shortcuts": [
     {
       "name": "צור קשר",
