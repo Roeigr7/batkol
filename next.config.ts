@@ -3,6 +3,11 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   // Enable React strict mode for better development
   reactStrictMode: true,
+
+  // Inline the CSS in the HTML so the first paint does not wait for separate stylesheet requests
+  experimental: {
+    inlineCss: true,
+  },
   
   // Optimize images
   images: {

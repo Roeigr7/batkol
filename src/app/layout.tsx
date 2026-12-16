@@ -1,9 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import { Heebo } from "next/font/google";
 import "./globals.css";
+// Swiper CSS - imported once globally for all sliders
+import 'swiper/css';
+import 'swiper/css/pagination';
+import 'swiper/css/navigation';
+import 'swiper/css/effect-fade';
 import { siteMetadata, siteSchema } from "@/lib/seo";
 import { ThemeProvider, themeInitScript } from "@/context/ThemeContext";
-import { LogoSprite } from "@/components/brand/Logo";
 
 const heebo = Heebo({
   variable: "--font-heebo",
@@ -19,7 +23,10 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
-  themeColor: "#121110",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#171717" },
+  ],
 };
 
 export default function RootLayout({
@@ -38,8 +45,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(siteSchema).replace(/</g, "\\u003c") }}
         />
       </head>
-      <body className={`${heebo.variable} font-sans antialiased tone-light bg-bg`} suppressHydrationWarning>
-        <LogoSprite />
+      <body className={`${heebo.variable} font-sans antialiased`} suppressHydrationWarning>
         <ThemeProvider>
           {children}
         </ThemeProvider>
