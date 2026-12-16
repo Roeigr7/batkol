@@ -180,7 +180,7 @@ export default function Home() {
               
               {/* Description */}
               <p className="text-neutral-400 theme-hero-text-muted text-lg sm:text-xl leading-relaxed mb-10 max-w-lg mx-auto lg:mx-0 lg:mr-0">
-                פתרונות מקצועיים למערכות אבטחה, כריזה והגברה, גילוי וכיבוי אש. 
+                התקנה ותחזוקה של מערכות גילוי וכיבוי אש, כריזת חירום, הגברה, אזעקה ומצלמות אבטחה בבאר שבע והדרום.
                 <span className="text-neutral-300 theme-hero-text-muted"> מוסמכי מכון התקנים הישראלי.</span>
               </p>
               
@@ -339,7 +339,7 @@ export default function Home() {
           <div className="text-center mb-8 sm:mb-12 md:mb-16">
             <span className="inline-block px-3 sm:px-4 py-1 sm:py-1.5 rounded-full text-xs sm:text-sm font-semibold mb-3 sm:mb-4 bg-gradient-to-r from-[#d97e00]/10 to-[#bf1a22]/10 border border-[#d97e00]/25 text-[#d97e00]">הפתרונות שלנו</span>
             <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-neutral-800 theme-section-title mt-2 sm:mt-3 mb-3 sm:mb-4">מומחים במערכות מתח נמוך</h2>
-            <p className="text-base sm:text-lg text-neutral-600 theme-section-subtitle max-w-2xl mx-auto px-2 sm:px-0">פתרונות מקצועיים ומתקדמים למגוון רחב של מערכות מתח נמוך, אבטחה וגילוי אש</p>
+            <p className="text-base sm:text-lg text-neutral-600 theme-section-subtitle max-w-2xl mx-auto px-2 sm:px-0">תכנון, התקנה ותחזוקה של מערכות מתח נמוך, אבטחה וגילוי אש לעסקים, מוסדות ובתים בבאר שבע והדרום</p>
           </div>
         </div>
 
