@@ -1,5 +1,9 @@
-// OpenNext adapter config for Cloudflare Workers.
-// The site's pages are all prerendered, so no incremental cache (R2) is needed.
 import { defineCloudflareConfig } from "@opennextjs/cloudflare";
+import staticAssetsIncrementalCache from "@opennextjs/cloudflare/overrides/incremental-cache/static-assets-incremental-cache";
 
-export default defineCloudflareConfig({});
+// Every page is prerendered at build time, so serve that HTML from the
+// static assets instead of rendering each request in the Worker.
+export default defineCloudflareConfig({
+  incrementalCache: staticAssetsIncrementalCache,
+  enableCacheInterception: true,
+});
