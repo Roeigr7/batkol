@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { ContentPage } from '@/components/layout/ContentPage';
 import type { AmplificationCategory } from '@/lib/amplification-categories';
+import { FaqList } from './FaqList';
+import { RelatedArticles } from './RelatedArticles';
 import { SectionCards } from './SectionCards';
 
 interface Props {
@@ -45,6 +47,11 @@ export function CategoryView({ page, brands, others }: Props) {
                 ))}
               </div>
             </section>
+            <section aria-labelledby="category-faq" className="mt-14">
+              <h2 id="category-faq" className={`${heading} mb-6`}>שאלות נפוצות</h2>
+              <FaqList items={page.faq} isDark={isDark} />
+            </section>
+            <RelatedArticles product={page.slug} isDark={isDark} />
             <nav aria-labelledby="others-title" className="mt-14">
               <h2 id="others-title" className={`${heading} mb-4`}>עוד בתחום ההגברה</h2>
               <ul className="flex flex-wrap gap-x-6 gap-y-3">

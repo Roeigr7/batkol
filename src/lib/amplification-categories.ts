@@ -2,6 +2,7 @@
  * Own pages for the main amplification categories, as the old site had. The product lists
  * come from the catalogue in catalog.ts; only the guidance text lives here.
  */
+import type { FaqItem } from '@/components/sections/FaqList';
 import type { ServiceSection } from './service-content';
 
 export interface AmplificationCategory {
@@ -13,6 +14,7 @@ export interface AmplificationCategory {
   metaTitle: string;
   metaDescription: string;
   sections: ServiceSection[];
+  faq: FaqItem[];
 }
 
 export const AMPLIFICATION_CATEGORIES: AmplificationCategory[] = [
@@ -39,7 +41,29 @@ export const AMPLIFICATION_CATEGORIES: AmplificationCategory[] = [
         links: [
           { text: 'אתר BEHRINGER', type: 'external', url: 'https://www.behringer.com/en' },
           { text: 'אתר TURBOSOUND', type: 'external', url: 'https://www.turbosound.com/en' },
+          { text: 'אתר TANNOY', type: 'external', url: 'https://tannoy.com/' },
+          { text: 'TechTop, המפיץ בישראל', type: 'external', url: 'https://techtop.co.il/' },
         ],
+      },
+    ],
+    faq: [
+      {
+        q: 'מה ההבדל בין רמקול מוגבר לבידורית?',
+        a: 'לבידורית יש סוללה, והיא מתאימה למקום בלי שקע. לרמקול מוגבר יש כניסות מקצועיות ואיכות דיבור טובה יותר, והוא צריך חשמל.',
+        link: { text: 'ההשוואה המלאה', url: '/articles/portable-speaker-guide' },
+      },
+      {
+        q: 'איזה גודל רמקול מתאים ל-100 איש?',
+        a: 'לדיבור ולמוזיקה קלה מתחילים מ-10 או 12 אינץ׳ על חצובה. בחוץ, או עם ריקודים, עולים לזוג גדול יותר.',
+      },
+      {
+        q: 'אפשר לחבר מיקרופון ישר לרמקול מוגבר?',
+        a: 'ברוב הדגמים כן, דרך כניסת XLR. בודקים שיש לכניסה מצב MIC. אם צריך כמה מיקרופונים, מוסיפים מיקסר קטן.',
+        link: { text: 'מיקסרים', url: '/products/amplification/mixers' },
+      },
+      {
+        q: 'למה הרמקול מצפצף כשמדברים?',
+        a: 'המיקרופון קולט את הרמקול. מציבים את הרמקול לפני הדובר ולא מאחוריו, מקרבים את המיקרופון לפה ומנמיכים מעט.',
       },
     ],
   },
@@ -67,6 +91,32 @@ export const AMPLIFICATION_CATEGORIES: AmplificationCategory[] = [
 
 • רמקול שקוע: כשיש תקרה אקוסטית או גבס
 • רמקול תלייה: כשהתקרה גבוהה או גלויה, כדי לקרב את הצליל לאנשים`,
+        links: [
+          { text: 'מגברים לקו 100V', type: 'internal', url: '/products/amplification/amplifiers' },
+          { text: 'אתר TANNOY', type: 'external', url: 'https://tannoy.com/' },
+          { text: 'TechTop, המפיץ בישראל', type: 'external', url: 'https://techtop.co.il/' },
+        ],
+      },
+    ],
+    faq: [
+      {
+        q: 'כמה רמקולי תקרה צריך לחנות?',
+        a: 'בתקרה של 2.7 עד 3 מטר מתחילים מרמקול כל 3 עד 4 מטר. לחנות של 6 על 12 מטר זה יוצא 6 עד 8 רמקולים.',
+        link: { text: 'דוגמת חישוב לעסק', url: '/articles/business-sound-system' },
+      },
+      {
+        q: 'מה זה רמקול 100V?',
+        a: 'רמקול עם שנאי, שמתחבר לקו כריזה ארוך יחד עם הרבה רמקולים. בוחרים לכל אחד הספק, ומחברים למגבר שיש לו יציאת 100V.',
+        link: { text: 'איך מחשבים מגבר לקו 100V', url: '/articles/pa-system-guide' },
+      },
+      {
+        q: 'אפשר להתקין רמקול שקוע בחדר רטוב?',
+        a: 'רק דגם שהיצרן מגדיר כעמיד ללחות. ברמקול רגיל הלחות פוגעת בממברנה ובחיבורים.',
+      },
+      {
+        q: 'רמקול תקרה מתאים גם לכריזת חירום?',
+        a: 'לא כל רמקול. כריזת חירום היא מערכת עם דרישות משלה, ומתאימים לה רמקולים לפי התכנון.',
+        link: { text: 'כריזת חירום', url: '/products/integrated-pa' },
       },
     ],
   },
@@ -91,7 +141,29 @@ export const AMPLIFICATION_CATEGORIES: AmplificationCategory[] = [
 לפני כל אירוע מחליפים סוללות או טוענים, ומנסים את המיקרופון במקום שבו יעמוד הדובר.`,
         links: [
           { text: 'מיקרופונים לבית כנסת', type: 'internal', url: '/articles/synagogue-sound-system' },
+          { text: 'מערכות כריזה לבית ספר', type: 'internal', url: '/products/pa-equipment' },
+          { text: 'TechTop, המפיץ בישראל', type: 'external', url: 'https://techtop.co.il/' },
         ],
+      },
+    ],
+    faq: [
+      {
+        q: 'אילו תדרים מותרים בישראל?',
+        a: 'הרשימה מתפרסמת במשרד התקשורת, וכוללת בין השאר קטעים ב-VHF, תחום UHF של 470 עד 510 מגה-הרץ, ו-2.4 ג׳יגה-הרץ. את התחום הישן, 794 עד 806, כדאי להחליף.',
+        link: { text: 'תדרים למיקרופון אלחוטי', url: '/articles/wireless-microphone-frequencies' },
+      },
+      {
+        q: 'למה המיקרופון האלחוטי נקטע?',
+        a: 'סוללה חלשה, מקלט שמוסתר בארון, אנשים שחוסמים, או הפרעה בתדר. מתחילים מסוללה חדשה, מוציאים את המקלט לגובה ומחליפים ערוץ.',
+      },
+      {
+        q: 'כמה מיקרופונים אלחוטיים אפשר להפעיל יחד?',
+        a: 'תלוי במערכת ובתחום. לכל מיקרופון צריך ערוץ משלו, ולא כל שני ערוצים מסתדרים זה עם זה. לכמות גדולה בוחרים מערכת שמתכננת את הערוצים.',
+      },
+      {
+        q: 'איזה מיקרופון מתאים למורה?',
+        a: 'מיקרופון ראש או דש משאיר ידיים חופשיות. בכיתות סמוכות מתאים אינפרא-אדום, כי הקליטה נשארת בחדר.',
+        link: { text: 'כריזה והגברה לבית ספר', url: '/articles/school-pa-system' },
       },
     ],
   },
@@ -121,7 +193,29 @@ export const AMPLIFICATION_CATEGORIES: AmplificationCategory[] = [
           { text: 'איך מחשבים מגבר לכריזה', type: 'internal', url: '/articles/pa-system-guide' },
           { text: 'אתר LAB.GRUPPEN', type: 'external', url: 'https://www.labgruppen.com/en' },
           { text: 'אתר BEHRINGER', type: 'external', url: 'https://www.behringer.com/en' },
+          { text: 'רמקולי תקרה וקיר', type: 'internal', url: '/products/amplification/ceiling-wall-speakers' },
+          { text: 'TechTop, המפיץ בישראל', type: 'external', url: 'https://techtop.co.il/' },
         ],
+      },
+    ],
+    faq: [
+      {
+        q: 'מה קורה אם המגבר חזק מהרמקול?',
+        a: 'זה בסדר כשמכוונים את העוצמה נכון. הנזק נגרם כשמגבירים עד שהרמקול מעוות. גם מגבר חלש שעובד בקצה יכול לשרוף רמקול.',
+      },
+      {
+        q: 'כמה רמקולים אפשר לחבר למגבר?',
+        a: 'ב-100V מחברים את ההספק של כולם ומשאירים רזרבה של כ-20%. ב-8 אוהם כל רמקול נוסף מוריד את ההתנגדות, ולכן לא יורדים מתחת למינימום של המגבר.',
+        link: { text: 'חישוב עם דוגמה', url: '/articles/pa-system-guide' },
+      },
+      {
+        q: 'המגבר נכבה לבד. למה?',
+        a: 'לרוב התחממות, קצר בכבל או עומס של יותר מדי רמקולים. נותנים לו להתקרר, מנתקים את הרמקולים ומחברים אחד בכל פעם.',
+      },
+      {
+        q: 'מה זה מגבר מיקסר?',
+        a: 'מגבר עם כניסות למיקרופון ולמוזיקה ושליטה בעוצמה לכל אחת. הוא מתאים לעסק, לכיתה ולבית כנסת קטן, בלי מיקסר נפרד.',
+        link: { text: 'הגברה לעסק', url: '/articles/business-sound-system' },
       },
     ],
   },
@@ -136,6 +230,10 @@ export const AMPLIFICATION_CATEGORIES: AmplificationCategory[] = [
       {
         title: 'כמה ערוצים צריך',
         text: `סופרים את המיקרופונים ואת מקורות המוזיקה, ומוסיפים שניים או שלושה ערוצים לעתיד. שימו לב: בדגם של 12 ערוצים, חלק מהערוצים הם סטריאו ולא מתאימים למיקרופון. בודקים כמה כניסות מיקרופון יש בפועל.`,
+        links: [
+          { text: 'מיקרופונים אלחוטיים', type: 'internal', url: '/products/amplification/wireless-microphones' },
+          { text: 'TechTop, המפיץ בישראל', type: 'external', url: 'https://techtop.co.il/' },
+        ],
       },
       {
         title: 'מיקסר אנלוגי או דיגיטלי',
@@ -147,6 +245,25 @@ export const AMPLIFICATION_CATEGORIES: AmplificationCategory[] = [
           { text: 'אתר MIDAS', type: 'external', url: 'https://www.midasconsoles.com/en' },
           { text: 'אתר BEHRINGER', type: 'external', url: 'https://www.behringer.com/en' },
         ],
+      },
+    ],
+    faq: [
+      {
+        q: 'מה ההבדל בין מיקסר למגבר?',
+        a: 'מיקסר מחבר את המיקרופונים והמוזיקה ומכוון אותם. מגבר נותן לרמקולים כוח. ברמקולים מוגברים המגבר כבר בפנים, ולכן מספיק מיקסר.',
+      },
+      {
+        q: 'מה זה פנטום 48V?',
+        a: 'מתח שהמיקסר שולח דרך כבל המיקרופון, למיקרופון קונדנסר שצריך אותו. מיקרופון דינמי רגיל עובד בלי זה.',
+      },
+      {
+        q: 'איזה מיקסר מתאים לבית כנסת?',
+        a: 'קטן ופשוט, עם כמה כניסות מיקרופון ומעט כפתורים. עדיף לסמן את העוצמה הנכונה, או לנעול את ההגדרות בדגם דיגיטלי.',
+        link: { text: 'הגברה לבית כנסת', url: '/articles/synagogue-sound-system' },
+      },
+      {
+        q: 'אפשר לחבר מיקסר למחשב?',
+        a: 'בדגמים עם USB כן, להשמעה ולפעמים להקלטה. בלי USB מחברים מיציאת השמע של המחשב לערוץ סטריאו.',
       },
     ],
   },
@@ -166,6 +283,7 @@ export const AMPLIFICATION_CATEGORIES: AmplificationCategory[] = [
 • תמונה: HDMI רגיל למרחק קצר, ו-HDMI אופטי למרחק ארוך`,
         links: [
           { text: 'אתר KLOTZ', type: 'external', url: 'https://www.klotz-ais.com/' },
+          { text: 'TechTop, המפיץ בישראל', type: 'external', url: 'https://techtop.co.il/' },
         ],
       },
       {
@@ -173,6 +291,25 @@ export const AMPLIFICATION_CATEGORIES: AmplificationCategory[] = [
         text: `הרבה תקלות הגברה הן כבל. מחליפים כבל אחד בכל פעם, או בודקים בבודק כבלים. זמזום קבוע מגיע לפעמים מכבל לא מאוזן ארוך או מכבל שמע שעובר צמוד לכבל חשמל.
 
 להתקנה בקיר או בתקרה כדאי לבקש כבל שמתאים להתקנה קבועה, ולא כבל במה.`,
+      },
+    ],
+    faq: [
+      {
+        q: 'אפשר להשתמש בכבל מיקרופון לרמקול?',
+        a: 'לא. כבל מיקרופון דק ומסוכך, ולא מתאים לזרם של רמקול. הוא יכול להתחמם ולפגוע במגבר.',
+      },
+      {
+        q: 'איזה עובי כבל צריך לרמקולים?',
+        a: 'ככל שהקו ארוך וההספק גבוה, צריך כבל עבה יותר. ב-8 אוהם זה משמעותי מאוד, וב-100V פחות. אמרו לנו את האורך וההספק ונתאים.',
+        link: { text: 'ההבדל בין 100V ל-8 אוהם', url: '/articles/business-sound-system' },
+      },
+      {
+        q: 'עד איזה אורך עובד כבל HDMI?',
+        a: 'כבל נחושת רגיל אמין למרחקים קצרים, של כמה מטרים. למרחק גדול יותר, במיוחד ב-4K, עוברים לכבל אופטי או למרחיק.',
+      },
+      {
+        q: 'מה ההבדל בין XLR ל-PL?',
+        a: 'XLR הוא חיבור מאוזן למיקרופונים ולציוד מקצועי, ומסנן רעשים בקו ארוך. PL (רבע אינץ׳) נפוץ בכלי נגינה, ויש ממנו גרסה מאוזנת ולא מאוזנת.',
       },
     ],
   },
@@ -193,6 +330,29 @@ export const AMPLIFICATION_CATEGORIES: AmplificationCategory[] = [
       {
         title: 'מה לבדוק לפני שבוחרים',
         text: `כמה משתתפים יהיו, כמה שפות או ערוצים צריך, באיזה מרחק מהמדריך הם יעמדו, וכמה שעות פעילות צריך בין טעינות. לקבוצות מתחלפות חשוב גם שיהיה קל לנקות את האוזניות.`,
+        links: [
+          { text: 'מיקרופונים אלחוטיים', type: 'internal', url: '/products/amplification/wireless-microphones' },
+          { text: 'TechTop, המפיץ בישראל', type: 'external', url: 'https://techtop.co.il/' },
+        ],
+      },
+    ],
+    faq: [
+      {
+        q: 'כמה משתתפים אפשר לחבר?',
+        a: 'משדר אחד מגיע להרבה מקלטים, ולכן המגבלה היא בעיקר מספר המקלטים שיש לכם. קונים מקלט לכל משתתף, ועוד כמה רזרביים.',
+      },
+      {
+        q: 'איך עובד תרגום סימולטני עם המערכת?',
+        a: 'המתורגמן מדבר למשדר בערוץ אחד, והמשתתפים בוחרים במקלט את הערוץ של השפה שלהם. לכל שפה צריך ערוץ נפרד.',
+      },
+      {
+        q: 'המערכת עובדת בחוץ?',
+        a: 'מערכות רדיו כן, בטווח שהיצרן מציין. מערכות אינפרא-אדום מתאימות לפנים, כי אור שמש מפריע להן.',
+      },
+      {
+        q: 'צריך לבדוק תדרים גם במערכת הדרכה?',
+        a: 'כן. גם משדרים כאלה עובדים בתדר רדיו, ולכן מוודאים שהוא מאושר לישראל, בעיקר בציוד שנקנה בחו"ל.',
+        link: { text: 'תדרים לציוד אלחוטי', url: '/articles/wireless-microphone-frequencies' },
       },
     ],
   },
@@ -210,10 +370,34 @@ export const AMPLIFICATION_CATEGORIES: AmplificationCategory[] = [
 • כיתה וחדר ישיבות: מגבר קטן בקופסת חיבורים אחת, עם אפשרות להפעיל את המקרן
 • כמה אזורים בעסק: בקר שמאפשר לבחור מקור ועוצמה לכל אזור
 • עמדה קטנה: מגבר עם נגן מובנה, בלי ארון ציוד`,
+        links: [
+          { text: 'ציוד כריזה', type: 'internal', url: '/products/pa-equipment' },
+          { text: 'אינטרקום ובקרת כניסה', type: 'internal', url: '/products/intercom' },
+          { text: 'TechTop, המפיץ בישראל', type: 'external', url: 'https://techtop.co.il/' },
+        ],
       },
       {
         title: 'לא בטוחים איזה מכשיר צריך?',
         text: `ספרו לנו מה הבעיה ולא רק מה לחפש. לדוגמה: "הלקוחות לא שומעים את הפקיד" או "המוזיקה חזקה מדי ליד הקופה". לרוב יש לזה מכשיר קטן ומוכן.`,
+      },
+    ],
+    faq: [
+      {
+        q: 'איך שומעים לקוח מאחורי זכוכית בדלפק?',
+        a: 'מתקינים מערכת דו כיוונית: מיקרופון ורמקול בכל צד. שני הצדדים מדברים רגיל, בלי להתכופף לחריץ.',
+      },
+      {
+        q: 'אפשר לשלוט בעוצמה בכל חדר בנפרד?',
+        a: 'כן, עם בקר אזורים או עם וסת עוצמה על הקיר. ב-100V משתמשים בווסת שמתאים לסוג הקו ולהספק.',
+        link: { text: 'הגברה לעסק עם כמה אזורים', url: '/articles/business-sound-system' },
+      },
+      {
+        q: 'איזה מגבר מתאים לחדר ישיבות?',
+        a: 'מגבר קטן עם כניסה למחשב ולמיקרופון, וזוג רמקולים. אם יש שיחות וידאו, בודקים גם ביטול הד.',
+      },
+      {
+        q: 'אפשר להוסיף מכשיר כזה למערכת קיימת?',
+        a: 'לרוב כן. בודקים אילו כניסות ויציאות יש במגבר הקיים ואם הקו הוא 100V או 8 אוהם. צילום של גב המגבר מספיק לנו כדי להתחיל.',
       },
     ],
   },

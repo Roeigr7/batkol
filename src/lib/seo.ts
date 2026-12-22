@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { faqPage } from './faq-schema';
 import { COMPANY, SERVICE_CARDS } from './constants';
 import { SERVICE_CONTENT } from './service-content';
 import type { Article } from './articles';
@@ -118,15 +119,7 @@ export function productSchema(slug: string) {
       },
       ...(faq
         ? [
-            {
-              '@type': 'FAQPage',
-              '@id': `${url}#faq`,
-              mainEntity: faq.map((f) => ({
-                '@type': 'Question',
-                name: f.q,
-                acceptedAnswer: { '@type': 'Answer', text: f.a },
-              })),
-            },
+            faqPage(`/products/${p.slug}`, faq),
           ]
         : []),
     ],
@@ -190,15 +183,7 @@ export function articleSchema(a: Article, image: string) {
         about: { '@id': `${siteUrl}/products/${a.product}#service` },
         ...(a.sources ? { citation: a.sources.map((s) => s.url) } : {}),
       },
-      {
-        '@type': 'FAQPage',
-        '@id': `${siteUrl}${path}#faq`,
-        mainEntity: a.faq.map((f) => ({
-          '@type': 'Question',
-          name: f.q,
-          acceptedAnswer: { '@type': 'Answer', text: f.a },
-        })),
-      },
+      faqPage(path, a.faq),
       breadcrumbList([{ name: 'מאמרים', path: '/articles' }, { name: a.title, path }]),
     ],
   };

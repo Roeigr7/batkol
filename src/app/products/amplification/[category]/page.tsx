@@ -4,6 +4,7 @@ import { JsonLd } from '@/components/JsonLd';
 import { CategoryView } from '@/components/sections/CategoryView';
 import { AMPLIFICATION_CATEGORIES } from '@/lib/amplification-categories';
 import { CATALOG } from '@/lib/catalog';
+import { faqSchema } from '@/lib/faq-schema';
 import { breadcrumbSchema, pageMetadata } from '@/lib/seo';
 
 export const dynamicParams = false;
@@ -46,6 +47,7 @@ export default async function AmplificationCategoryPage(props: Props) {
           { name: page.title, path: `/products/amplification/${page.slug}` },
         ])}
       />
+      <JsonLd data={faqSchema(`/products/amplification/${page.slug}`, page.faq)} />
       <CategoryView
         page={page}
         brands={catalogue(page.category)}

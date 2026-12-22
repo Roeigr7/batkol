@@ -1,9 +1,9 @@
 import Link from 'next/link';
 import { ARTICLE_LINKS } from '@/lib/article-links';
 
-/** Articles about the same system. Renders nothing when there are none. */
+/** Articles about the same system or category. Renders nothing when there are none. */
 export function RelatedArticles({ product, isDark, exclude }: { product: string; isDark: boolean; exclude?: string }) {
-  const items = ARTICLE_LINKS.filter((a) => a.product === product && a.slug !== exclude);
+  const items = ARTICLE_LINKS.filter((a) => (a.product === product || a.also?.includes(product)) && a.slug !== exclude);
   if (!items.length) return null;
   return (
     <nav aria-labelledby="articles-title" className="mt-14">
