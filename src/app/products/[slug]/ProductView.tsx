@@ -119,7 +119,7 @@ export function ProductView({ product, serviceContent }: { product: CatalogItem;
           
           <div className="relative z-10 max-w-6xl mx-auto px-6">
             {/* Breadcrumb */}
-            <nav className="mb-6">
+            <nav className="mb-6" aria-label="נתיב ניווט">
               <ol className="flex items-center gap-2 text-base">
                 <li>
                   <Link href="/" className={`${isLightTheme ? 'text-gray-500 hover:text-gray-700' : 'text-white/70 hover:text-white'} transition-colors`}>
@@ -224,7 +224,7 @@ export function ProductView({ product, serviceContent }: { product: CatalogItem;
                         קטגוריות מוצרים
                       </h2>
                     </div>
-                    <nav className="max-h-[70vh] overflow-y-auto">
+                    <nav className="max-h-[70vh] overflow-y-auto" aria-label="קטגוריות מוצרים">
                       {/* Render category groups with titles */}
                       {hasCategoryGroups ? (
                         categoryGroups.map((group, groupIndex) => (
