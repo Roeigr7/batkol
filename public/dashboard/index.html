@@ -291,7 +291,7 @@ textarea{min-height:130px;resize:vertical}
 @media (max-width:980px){
   #vLeads[data-view=table] .tablebox{overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
   #vLeads[data-view=table] table{width:max-content;min-width:100%}
-  #vLeads[data-view=table] td.topic{min-width:7em;max-width:10em}
+  #vLeads[data-view=table] td.mail{min-width:7em}
   #vLeads[data-view=table] td.msg,#vLeads[data-view=table] td.notes{min-width:11em;max-width:15em}
   #vLeads[data-view=table] td.msg div,#vLeads[data-view=table] td.notes div{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   #vLeads[data-view=table] td.go,#vLeads[data-view=table] thead th:last-child:not([data-k]){display:none}
@@ -405,13 +405,13 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
         <select id="range"><option value="all">כל התאריכים</option><option value="today">היום</option><option value="7">7 הימים האחרונים</option><option value="30">30 הימים האחרונים</option><option value="month">החודש</option><option value="prev">החודש שעבר</option><option value="year">השנה</option><option value="custom">טווח תאריכים…</option></select>
         <span id="customRange" class="fdate" hidden><label for="from" class="sr">מתאריך</label><input type="date" id="from"><span class="to">עד</span><label for="to" class="sr">עד תאריך</label><input type="date" id="to"></span>
       </div>
-      <div class="search"><label for="q" class="sr">חיפוש</label><input id="q" type="search" placeholder="חיפוש לפי שם, טלפון או נושא"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></div>
+      <div class="search"><label for="q" class="sr">חיפוש</label><input id="q" type="search" placeholder="חיפוש לפי שם, טלפון או הודעה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></div>
     </div>
 
     <div class="loading" id="loading" role="status" aria-label="טוען את הפניות"><div class="skel" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div><span class="sr">טוען את הפניות…</span></div>
     <div class="card tablebox" id="tablebox" hidden>
       <table>
-        <thead><tr id="heads"><th data-k="date">תאריך</th><th data-k="name">שם</th><th data-k="phone">טלפון</th><th data-k="topic">נושא</th><th data-k="msg">הודעה</th><th data-k="status">מצב</th><th data-k="notes">מה ענית / הערות</th><th><span class="sr">פתיחה</span></th></tr></thead>
+        <thead><tr id="heads"><th data-k="date">תאריך</th><th data-k="name">שם</th><th data-k="phone">טלפון</th><th data-k="email">דוא״ל</th><th data-k="msg">הודעה</th><th data-k="status">מצב</th><th data-k="notes">מה ענית / הערות</th><th><span class="sr">פתיחה</span></th></tr></thead>
         <tbody id="rows"></tbody>
       </table>
     </div>
@@ -433,7 +433,7 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
       </div>
       <div class="grid2">
         <div class="card panel"><h3>פניות בכל חודש</h3><p class="sub">12 החודשים האחרונים</p><div class="months" id="months"></div><div class="mlabels" id="mlabels" aria-hidden="true"></div></div>
-        <div class="card panel"><h3>על מה פונים</h3><p class="sub">לפי הנושא שבחרו בטופס</p><ul class="hbars" id="topics"></ul></div>
+        <div class="card panel"><h3>על מה פונים</h3><p class="sub">לפי המוצר שהוזכר בהודעה</p><ul class="hbars" id="topics"></ul></div>
       </div>
       <div class="grid2 grid2--even">
         <div class="card panel"><h3>מצב הפניות</h3><p class="sub">כמה פניות בכל מצב</p><ul class="hbars" id="statuses"></ul></div>
@@ -444,7 +444,7 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
         <div class="card panel"><h3>באיזו שעה פונים</h3><p class="sub">חלקי היום, לפי פניות עם תאריך</p><ul class="hbars" id="hours"></ul></div>
       </div>
       <div class="grid2 grid2--even">
-        <div class="card panel"><h3>מה הכי נסגר</h3><p class="sub">אחוז הפניות שנקבעו, לפי נושא</p><ul class="hbars" id="conv"></ul></div>
+        <div class="card panel"><h3>מה הכי נסגר</h3><p class="sub">אחוז הפניות שנקבעו, לפי מוצר</p><ul class="hbars" id="conv"></ul></div>
         <div class="card panel"><h3>מחכות הכי הרבה זמן</h3><p class="sub">פניות במצב "חדש" שעוד לא חזרת אליהן</p><ul class="waitlist" id="waiting"></ul></div>
       </div>
     </section>
@@ -482,9 +482,9 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
   <form class="dlg" id="addForm">
     <div class="dlg__head"><div><h2 id="aH">פנייה חדשה</h2><p>למשל מישהו שהתקשר בטלפון</p></div><button class="x" type="button" data-close aria-label="סגירה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="dlg__body">
-      <div class="row2"><div class="field"><label for="aName">שם</label><input id="aName" autocomplete="off"></div><div class="field"><label for="aPhone">טלפון</label><input id="aPhone" type="tel" dir="ltr" autocomplete="off"></div></div>
-      <div class="row2"><div class="field"><label for="aTopic">נושא</label><select id="aTopic"><option>סדנה זוגית או משפחתית</option><option>יום גיבוש או קבוצה</option><option>קורס נפחות בסיסי</option><option>הרצאה והדגמה לקבוצה</option><option>עבודה בהזמנה אישית</option><option>משהו אחר</option></select></div><div class="field"><label for="aEmail">אימייל (לא חובה)</label><input id="aEmail" type="email" dir="ltr" autocomplete="off"></div></div>
-      <div class="field"><label for="aMsg">מה ביקש</label><textarea id="aMsg" style="min-height:90px"></textarea></div>
+      <div class="row2"><div class="field"><label for="aName">שם מלא *</label><input id="aName" autocomplete="off" required></div><div class="field"><label for="aPhone">טלפון *</label><input id="aPhone" type="tel" dir="ltr" autocomplete="off" required></div></div>
+      <div class="field"><label for="aEmail">דוא״ל</label><input id="aEmail" type="email" dir="ltr" autocomplete="off"></div>
+      <div class="field"><label for="aMsg">הודעה *</label><textarea id="aMsg" style="min-height:90px" required></textarea></div>
       <div class="field"><label for="aNotes">מה ענית / הערות</label><textarea id="aNotes" style="min-height:90px"></textarea></div>
       <div class="savebar"><button class="btn" type="submit">הוספה לרשימה</button><span id="aMsgOut" role="status"></span></div>
     </div>
@@ -514,6 +514,9 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
   const DEMO = new URLSearchParams(location.search).has('demo');
   const MONTHS = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
   const PAGES = { '/': 'דף הבית', '/workshops/': 'סדנאות', '/course/': 'קורס', '/lectures/': 'הרצאות', '/about/': 'אודות', '/gallery/': 'גלריה', '/articles/': 'מאמרים', 'הוזן ידנית': 'הוזן ידנית (טלפון)' };
+  // The site's contact form has no topic field, so the charts use the product mentioned in the message.
+  const PRODUCTS = [['גילוי וכיבוי אש', /(?<!ר)אש(?![א-ת])|עשן|ספרינקלר|מטפ/], ['מצלמות אבטחה', /מצלמ|צילום/], ['אזעקה וגילוי פריצה', /אזעק|פריצה|גלאי/], ['אינטרקום ובקרת כניסה', /אינטרקום|קודן|בקרת כניסה/], ['כריזה', /כריז/], ['הגברה', /הגבר|רמקול|מיקרופון|סאונד/], ['שעוני צלצולים', /צלצול|פעמונ/], ['קריאת אחות ומצוקה', /מצוקה|קריאת אחות/]];
+  const productOf = (msg) => (PRODUCTS.find(([, re]) => re.test(msg || '')) || ['לא צוין'])[0];
   const pageName = (p) => PAGES[p] || (String(p).startsWith('/articles/') ? 'מאמרים' : p || 'לא ידוע');
 
   // Greeting name: config USER_NAME, or the signed-in user's name if the API returns one (list -> {user}).
@@ -529,7 +532,7 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
       const m = String(v[0]).match(/(\d{1,2})[\/.](\d{1,2})[\/.](\d{2,4})(?:\D+(\d{1,2}):(\d{2}))?/);
       d = m ? new Date(+(m[3].length === 2 ? '20' + m[3] : m[3]), m[2] - 1, +m[1], +(m[4] || 0), +(m[5] || 0)) : null;
     }
-    return { row: r.row, rawDate: v[0], d, name: v[1] || '', phone: v[2] || '', email: v[3] || '', topic: v[4] || '', msg: v[5] || '', page: v[6] || '', status: STATUS.includes(v[7]) ? v[7] : 'חדש', notes: v[8] || '' };
+    return { row: r.row, rawDate: v[0], d, name: v[1] || '', phone: v[2] || '', email: v[3] || '', msg: v[4] || '', page: v[5] || '', status: STATUS.includes(v[6]) ? v[6] : 'חדש', notes: v[7] || '', product: productOf(v[4]) };
   }
   async function api(action, body) {
     if (DEMO) return demoApi(action, body);
@@ -595,7 +598,7 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
   }
   function matches(l) {
     const q = query.trim().toLowerCase(), qd = q.replace(/\D/g, '');
-    return !q || (l.name + ' ' + l.topic + ' ' + l.email + ' ' + l.msg + ' ' + l.notes).toLowerCase().includes(q) || (qd.length > 2 && l.phone.replace(/\D/g, '').includes(qd));
+    return !q || (l.name + ' ' + l.email + ' ' + l.msg + ' ' + l.notes).toLowerCase().includes(q) || (qd.length > 2 && l.phone.replace(/\D/g, '').includes(qd));
   }
   const coll = new Intl.Collator('he', { numeric: true, sensitivity: 'base' });
   function sorter(a, b) {
@@ -628,13 +631,13 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
     $('rows').innerHTML = page.map((l) => `<tr tabindex="0" data-row="${l.row}">
       <td class="date">${esc(when(l.d, l.rawDate))}</td><td class="name">${esc(l.name || 'ללא שם')}</td>
       <td class="phone">${l.phone ? `<a href="tel:${esc(tel(l.phone))}">${esc(l.phone)}</a>` : ''}</td>
-      <td class="topic">${esc(l.topic)}</td><td class="msg"><div>${esc(l.msg)}</div></td>
+      <td class="mail"><bdi>${esc(l.email)}</bdi></td><td class="msg"><div>${esc(l.msg)}</div></td>
       <td><span class="pill ${cls(l.status)}">${esc(l.status)}</span></td><td class="notes"><div>${esc(l.notes)}</div></td>
       <td class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></td></tr>`).join('')
       || `<tr><td colspan="8" class="empty">${leads.length ? 'אין פניות שמתאימות לסינון.' : 'עדיין אין פניות.'}</td></tr>`;
     $('cards').innerHTML = page.map((l) => `<button type="button" class="card lead" data-row="${l.row}">
       <span class="lead__top"><b>${esc(l.name || 'ללא שם')}</b><span class="pill ${cls(l.status)}">${esc(l.status)}</span></span>
-      <span class="lead__meta">${esc(when(l.d, l.rawDate))}${l.topic ? ' · ' + esc(l.topic) : ''}</span>
+      <span class="lead__meta">${esc(when(l.d, l.rawDate))}${l.email ? ' · <bdi>' + esc(l.email) + '</bdi>' : ''}</span>
       ${l.msg ? `<span class="lead__msg">${esc(l.msg)}</span>` : ''}</button>`).join('')
       || `<div class="card empty">${leads.length ? 'אין פניות שמתאימות לסינון.' : 'עדיין אין פניות.'}</div>`;
     $('moreBox').hidden = list.length <= shown;
@@ -676,7 +679,7 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
     $('months').setAttribute('role', 'img');
     $('months').setAttribute('aria-label', 'פניות בכל חודש: ' + ms.map((k, i) => MONTHS[k % 12] + ' ' + vals[i]).join(', '));
 
-    bars($('topics'), tally((l) => l.topic || 'לא צוין').slice(0, 7), leads.length);
+    bars($('topics'), tally((l) => l.product).slice(0, 7), leads.length);
     bars($('statuses'), STATUS.map((s) => [s, counts[s], cls(s)]), leads.length);
     bars($('pages'), tally((l) => pageName(l.page)).slice(0, 6), leads.length);
     // ---- more numbers ----
@@ -697,11 +700,11 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
     const timed = dated.filter((l) => /\d:\d/.test(l.rawDate) || l.d.getHours() || l.d.getMinutes());
     bars($('hours'), PARTS.map(([n, a, b]) => [n, timed.filter((l) => l.d.getHours() >= a && l.d.getHours() < b).length]), timed.length);
     const byTopic = new Map();
-    leads.forEach((l) => { const k = l.topic || 'לא צוין', v = byTopic.get(k) || [0, 0]; v[0]++; if (l.status === 'נקבע') v[1]++; byTopic.set(k, v); });
+    leads.forEach((l) => { const k = l.product, v = byTopic.get(k) || [0, 0]; v[0]++; if (l.status === 'נקבע') v[1]++; byTopic.set(k, v); });
     const conv = [...byTopic].filter(([, v]) => v[0] >= 3).map(([k, v]) => [k, v[1], v[0]]).sort((a, b) => b[1] / b[2] - a[1] / a[2]).slice(0, 6);
     $('conv').innerHTML = conv.map(([k, n, t]) => `<li><span class="lab">${esc(k)}</span><span class="val">${Math.round(n / t * 100)}% <small style="font-weight:400;color:var(--ink-3)">(${n} מתוך ${t})</small></span><span class="track"><i class="st-נקבע" style="width:${n / t * 100}%"></i></span></li>`).join('') || '<li class="lab" style="color:var(--ink-3)">אין עדיין נתונים</li>';
     const oldest = leads.filter((l) => l.status === 'חדש' && l.d).sort((a, b) => a.d - b.d).slice(0, 5);
-    $('waiting').innerHTML = oldest.map((l) => { const d = Math.floor((now - l.d) / DAY); return `<li><button type="button" data-row="${l.row}"><span><b>${esc(l.name || 'ללא שם')}</b><br><span style="color:var(--ink-3)">${esc(l.topic || '')}</span></span><small>${d < 1 ? 'היום' : d === 1 ? 'יום אחד' : d + ' ימים'}</small></button></li>`; }).join('') || '<li style="color:var(--ink-3)">אין פניות שמחכות. כל הכבוד!</li>';
+    $('waiting').innerHTML = oldest.map((l) => { const d = Math.floor((now - l.d) / DAY); return `<li><button type="button" data-row="${l.row}"><span><b>${esc(l.name || 'ללא שם')}</b><br><span style="color:var(--ink-3)">${esc(l.msg.length > 60 ? l.msg.slice(0, 60) + '…' : l.msg)}</span></span><small>${d < 1 ? 'היום' : d === 1 ? 'יום אחד' : d + ' ימים'}</small></button></li>`; }).join('') || '<li style="color:var(--ink-3)">אין פניות שמחכות. כל הכבוד!</li>';
   }
 
   // ---------- lead card ----------
@@ -716,7 +719,7 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
     $('dActs').innerHTML = (l.phone ? `<a class="btn btn--call" href="tel:${esc(tel(l.phone))}"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>להתקשר</a>
       <a class="btn btn--wa" href="${esc(wa(l.phone))}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.3-.5 0-1 .2-3.3-.7-2.8-1.1-4.5-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.7-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg>וואטסאפ</a>` : '') +
       (l.email ? `<a class="btn btn--mail" href="mailto:${esc(l.email)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>מייל</a>` : '');
-    $('dFacts').innerHTML = [['טלפון', l.phone && `<a href="tel:${esc(tel(l.phone))}" dir="ltr" style="font-weight:700;color:var(--link)">${esc(l.phone)}</a>`], ['אימייל', l.email && esc(l.email)], ['נושא', esc(l.topic)], ['מה כתב', esc(l.msg)], ['מאיפה', esc(pageName(l.page))]]
+    $('dFacts').innerHTML = [['טלפון', l.phone && `<a href="tel:${esc(tel(l.phone))}" dir="ltr" style="font-weight:700;color:var(--link)">${esc(l.phone)}</a>`], ['דוא״ל', l.email && esc(l.email)], ['הודעה', esc(l.msg)], ['מאיפה', esc(pageName(l.page))]]
       .filter((x) => x[1]).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
     drawSt();
     $('dNotes').value = l.notes;
@@ -794,8 +797,8 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
   $('addBtn').addEventListener('click', () => { $('addForm').reset(); $('aMsgOut').textContent = ''; addDlg.showModal(); $('aName').focus(); });
   $('addForm').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const f = { name: $('aName').value.trim(), phone: $('aPhone').value.trim(), email: $('aEmail').value.trim(), topic: $('aTopic').value, message: $('aMsg').value.trim(), notes: $('aNotes').value.trim() };
-    if (!f.name && !f.phone) { $('aMsgOut').className = 'err'; $('aMsgOut').textContent = 'צריך לפחות שם או טלפון.'; return; }
+    const f = { name: $('aName').value.trim(), phone: $('aPhone').value.trim(), email: $('aEmail').value.trim(), message: $('aMsg').value.trim(), notes: $('aNotes').value.trim() };
+    if (!f.name || !f.phone || !f.message) { $('aMsgOut').className = 'err'; $('aMsgOut').textContent = 'צריך למלא שם, טלפון והודעה.'; return; }
     $('aMsgOut').className = ''; $('aMsgOut').innerHTML = 'שומר' + DOTS;
     try { await api('add', f); addDlg.close(); toast('הפנייה נוספה לרשימה'); load(true); }
     catch { $('aMsgOut').className = 'err'; $('aMsgOut').textContent = 'לא נשמר. נסה שוב בעוד רגע.'; }
@@ -844,7 +847,7 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
     $('custCount').textContent = cs.length ? (cs.length === 1 ? 'לקוח אחד' : cs.length + ' לקוחות') : 'עדיין אין לקוחות';
     $('custList').innerHTML = cs.map((l) => `<button type="button" class="card lead" data-row="${l.row}">
       <span class="lead__top"><b>${esc(l.name || 'ללא שם')}</b>${l.phone ? `<span class="lead__meta" dir="ltr">${esc(l.phone)}</span>` : ''}</span>
-      <span class="lead__meta">${[l.topic, l.email].filter(Boolean).map(esc).join(' · ')}</span>
+      <span class="lead__meta">${[l.email].filter(Boolean).map(esc).join(' · ')}</span>
       ${l.notes ? `<span class="lead__msg">${esc(l.notes)}</span>` : ''}</button>`).join('')
       || `<div class="card empty">עדיין אין לקוחות. בכרטיס של פנייה סמנו מישהו כ"לקוח" והוא יופיע כאן.</div>`;
   }
@@ -872,26 +875,24 @@ html .fdate select,html .msel,html .field select{-webkit-appearance:none;appeara
   function demoApi(action, b) {
     if (!demoApi.rows) {
       const names = ['יוסי כהן', 'מיכל לוי', 'דני אברהם', 'רונית שפירא', 'אבי מזרחי', 'נועה פרידמן', 'עמית ביטון', 'שירה גולן', 'משה דהן', 'תמר אלון', 'גיל רוזן', 'הדס נחום', 'אורי ברק', 'ליאת שמעוני', 'רועי סלע', 'יעל כץ'];
-      const topics = ['סדנה זוגית או משפחתית', 'סדנה זוגית או משפחתית', 'יום גיבוש או קבוצה', 'קורס נפחות בסיסי', 'קורס נפחות בסיסי', 'הרצאה והדגמה לקבוצה', 'עבודה בהזמנה אישית', 'משהו אחר'];
-      const msgs = ['היי, רצינו לבוא זוג לסדנה בסוף השבוע. יש מקום?', 'אנחנו צוות של 14 עובדים ומחפשים יום גיבוש שונה', 'מתעניין בקורס למתחילים, מתי המחזור הבא?', 'אפשר לקבל הצעת מחיר לשער מברזל מעוצב?', 'מתנה ליום הולדת לבעלי, סדנה ליחיד', 'בית ספר, שכבת ט׳, הרצאה והדגמה', ''];
-      const pages = ['/', '/', '/workshops/', '/course/', '/lectures/', '/about/', 'הוזן ידנית'];
+      const msgs = ['שלום, אשמח להצעת מחיר ל-4 מצלמות אבטחה לחנות', 'צריך לחדש אישור תקינות למערכת גילוי אש בבניין משרדים', 'מערכת הכריזה בבית הספר לא עובדת, אפשר טכנאי?', 'מחפשים מערכת הגברה לבית כנסת, כ-150 מקומות', 'האינטרקום בכניסה לבניין התקלקל, 12 דיירים', 'כמה עולה אזעקה לבית פרטי כולל התקנה?', 'צריכים שעון צלצולים חדש לבית ספר', 'אשמח שתחזרו אליי, תודה'];
+      const pages = ['/', '/', '/', 'הוזן ידנית'];
       const now = Date.now(), rows = [];
       let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
       for (let i = 0; i < 64; i++) {
         const back = i < 3 ? i * 0.3 : Math.pow(rnd(), 1.4) * 360;
         const d = new Date(now - back * 864e5 - rnd() * 6e7);
         const st = back < 4 ? 'חדש' : ['חזרתי אליו', 'נקבע', 'נקבע', 'לא רלוונטי', 'חזרתי אליו', 'חדש'][Math.floor(rnd() * 6)];
-        const t = topics[Math.floor(rnd() * topics.length)];
-        rows.push({ row: i + 2, iso: d.toISOString(), v: [d.toLocaleDateString('en-GB') + ' ' + hhmm(d), names[i % names.length], '05' + Math.floor(rnd() * 9) + '-' + String(Math.floor(1e6 + rnd() * 8.9e6)).slice(0, 7), rnd() > .6 ? 'mail' + i + '@example.com' : '', t, msgs[Math.floor(rnd() * msgs.length)], pages[Math.floor(rnd() * pages.length)], st, st === 'נקבע' ? 'נקבע ל-' + (1 + Math.floor(rnd() * 28)) + ' בחודש, שילמו מקדמה' : st === 'חזרתי אליו' ? 'דיברנו, חושבים על זה' : st === 'לא רלוונטי' ? 'רצו משהו שאנחנו לא עושים' : ''] });
+        rows.push({ row: i + 2, iso: d.toISOString(), v: [d.toLocaleDateString('en-GB') + ' ' + hhmm(d), names[i % names.length], '05' + Math.floor(rnd() * 9) + '-' + String(Math.floor(1e6 + rnd() * 8.9e6)).slice(0, 7), rnd() > .6 ? 'mail' + i + '@example.com' : '', msgs[Math.floor(rnd() * msgs.length)], pages[Math.floor(rnd() * pages.length)], st, st === 'נקבע' ? 'נקבע ל-' + (1 + Math.floor(rnd() * 28)) + ' בחודש, להגיע עם הצעת מחיר' : st === 'חזרתי אליו' ? 'דיברנו, חושבים על זה' : st === 'לא רלוונטי' ? 'רצו משהו שאנחנו לא עושים' : ''] });
       }
       demoApi.rows = rows;
     }
     const R = demoApi.rows;
     return new Promise((ok) => setTimeout(() => {
       if (action === 'list') ok({ ok: true, url: '#', rows: JSON.parse(JSON.stringify(R)) });
-      else if (action === 'update') { const r = R.find((x) => x.row === b.row); if (b.status) r.v[7] = b.status; if (b.notes != null) r.v[8] = b.notes; ok({ ok: true, row: b.row }); }
+      else if (action === 'update') { const r = R.find((x) => x.row === b.row); if (b.status) r.v[6] = b.status; if (b.notes != null) r.v[7] = b.notes; ok({ ok: true, row: b.row }); }
       else if (action === 'delete') { const i = R.findIndex((x) => x.row === b.row); if (i >= 0) R.splice(i, 1); ok({ ok: true }); }
-      else if (action === 'add') { const d = new Date(); R.push({ row: R.length + 2, iso: d.toISOString(), v: [d.toLocaleDateString('en-GB') + ' ' + hhmm(d), b.name, b.phone, b.email, b.topic, b.message, 'הוזן ידנית', 'חדש', b.notes] }); ok({ ok: true }); }
+      else if (action === 'add') { const d = new Date(); R.push({ row: R.length + 2, iso: d.toISOString(), v: [d.toLocaleDateString('en-GB') + ' ' + hhmm(d), b.name, b.phone, b.email, b.message, 'הוזן ידנית', 'חדש', b.notes] }); ok({ ok: true }); }
       else ok({ ok: true });
     }, 250));
   }

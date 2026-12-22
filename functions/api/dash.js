@@ -84,7 +84,7 @@ export async function onRequest({ request, env }) {
     return send(out.ok ? 200 : 502, out);
   }
   if (action === 'add' && request.method === 'POST') {
-    const p = { action: 'add', name: clip(b.name, 120), phone: clip(b.phone, 40), email: clip(b.email, 160), topic: clip(b.topic, 80), message: clip(b.message, 4000), notes: clip(b.notes, 4000), status: STATUS.includes(b.status) ? b.status : 'חדש' };
+    const p = { action: 'add', name: clip(b.name, 120), phone: clip(b.phone, 40), email: clip(b.email, 160), message: clip(b.message, 4000), notes: clip(b.notes, 4000), status: STATUS.includes(b.status) ? b.status : 'חדש' };
     if (!p.name && !p.phone) return send(400, { ok: false, error: 'invalid' });
     const out = await sheet(env, p);
     return send(out.ok ? 200 : 502, out);
