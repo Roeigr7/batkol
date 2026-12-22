@@ -4,11 +4,23 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { EXPERTISE_ICONS } from '@/lib/constants';
 
+/** The systems customers most often combine with each service. */
+const RELATED: Record<string, string[]> = {
+  'fire-detection': ['integrated-pa', 'smoke-release', 'emergency-call'],
+  'integrated-pa': ['fire-detection', 'smoke-release', 'pa-equipment'],
+  'smoke-release': ['fire-detection', 'integrated-pa', 'intercom'],
+  'pa-equipment': ['bell-clocks', 'integrated-pa', 'amplification'],
+  'bell-clocks': ['pa-equipment', 'integrated-pa', 'security-cameras'],
+  'emergency-call': ['intercom', 'fire-detection', 'pa-equipment'],
+  amplification: ['pa-equipment', 'bell-clocks', 'integrated-pa'],
+  'security-cameras': ['burglar-alarm', 'intercom', 'fire-detection'],
+  'burglar-alarm': ['security-cameras', 'intercom', 'fire-detection'],
+  intercom: ['security-cameras', 'burglar-alarm', 'emergency-call'],
+};
+
 /** Internal links to neighbouring systems: helps visitors and search engines move between product pages. */
 export function RelatedProducts({ currentSlug, isDark }: { currentSlug: string; isDark: boolean }) {
-  const i = EXPERTISE_ICONS.findIndex((p) => p.slug === currentSlug);
-  const n = EXPERTISE_ICONS.length;
-  const related = [1, 2, 3].map((k) => EXPERTISE_ICONS[(i + k) % n]);
+  const related = RELATED[currentSlug].map((slug) => EXPERTISE_ICONS.find((p) => p.slug === slug)!);
 
   return (
     <nav aria-labelledby="related-title" className="mt-14">

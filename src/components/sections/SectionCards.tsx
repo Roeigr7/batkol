@@ -19,6 +19,7 @@ export function SectionCards({ sections, isDark }: { sections: readonly ServiceS
                 <Link
                   key={l.url}
                   href={l.url}
+                  {...(l.url.startsWith('http') ? { target: '_blank', rel: 'noopener' } : {})}
                   className={`inline-block py-1 font-semibold underline underline-offset-4 ${isDark ? 'text-[#f5b24a]' : 'text-[#a35f00]'}`}
                 >
                   {l.text}
