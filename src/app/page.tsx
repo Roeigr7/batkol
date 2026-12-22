@@ -46,34 +46,43 @@ export default function Home() {
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
-  // Handle form submission - using Web3Forms (free, client-side)
+  // Handle form submission: saved to the leads dashboard (sheet + email).
+  // Web3Forms is the fallback, so a lead is never lost if the sheet is not connected or fails.
   const handleFormSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setFormStatus('loading');
     setFormError('');
 
     try {
-      const response = await fetch('https://api.web3forms.com/submit', {
+      const saved = await fetch('/api/contact/', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-        },
-        body: JSON.stringify({
-          access_key: 'f0b9d4a6-dabc-41e8-89a3-12abc1fff6e5',
-          subject: `פנייה חדשה מאתר בת-קול - ${formData.name}`,
-          from_name: 'אתר בת-קול',
-          name: formData.name,
-          phone: formData.phone,
-          email: formData.email || 'לא צוין',
-          message: formData.message,
-        }),
-      });
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify(formData),
+      }).then((r) => r.ok).catch(() => false);
 
-      const data = await response.json();
+      if (!saved) {
+        const response = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+          },
+          body: JSON.stringify({
+            access_key: 'f0b9d4a6-dabc-41e8-89a3-12abc1fff6e5',
+            subject: `פנייה חדשה מאתר בת-קול - ${formData.name}`,
+            from_name: 'אתר בת-קול',
+            name: formData.name,
+            phone: formData.phone,
+            email: formData.email || 'לא צוין',
+            message: formData.message,
+          }),
+        });
 
-      if (!data.success) {
-        throw new Error(data.message || 'שגיאה בשליחת ההודעה');
+        const data = await response.json();
+
+        if (!data.success) {
+          throw new Error(data.message || 'שגיאה בשליחת ההודעה');
+        }
       }
 
       setFormStatus('success');
