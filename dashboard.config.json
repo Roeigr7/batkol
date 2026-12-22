@@ -1,4 +1,5 @@
 {
+  "_note": "Leads follow the contact form on the site: name, phone, email, message, no topic column. public/dashboard/index.html is adapted for that, so merge template updates into it (git merge-file); re-running apply.mjs breaks the sheet columns.",
   "businessName": "בת-קול",
   "logo": "public/logo-dashboard.svg",
   "palette": { "accent": "#d97e00", "accentDark": "", "dark": "#171717" },
