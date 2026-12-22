@@ -24,6 +24,5 @@ export const ARTICLE_LINKS: { slug: string; title: string; product: string }[] =
   { slug: 'alarm-beeping-battery', title: 'מערכת אזעקה מצפצפת: הסיבות והחלפת סוללה', product: 'burglar-alarm' },
   { slug: 'fire-alarm-panel-guide', title: 'רכזת גילוי אש: מה זה, אילו סוגים יש ומה עושים כשהיא מצפצפת', product: 'fire-detection' },
   { slug: 'fire-approval-form-4', title: 'אישור כיבוי אש לטופס 4: אילו אישורים צריך למערכות הבטיחות', product: 'fire-detection' },
-  { slug: 'induction-loop-guide', title: 'לולאת השראה: מה זה, מי חייב להתקין ואיפה', product: 'amplification' },
   { slug: 'business-sound-system', title: 'מערכת הגברה לעסק: מוזיקת רקע, כריזה ורמקולי תקרה', product: 'amplification' },
 ];
