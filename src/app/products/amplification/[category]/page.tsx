@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { JsonLd } from '@/components/JsonLd';
 import { CategoryView } from '@/components/sections/CategoryView';
 import { AMPLIFICATION_CATEGORIES } from '@/lib/amplification-categories';
-import { EXPERTISE_ICONS } from '@/lib/constants';
+import { CATALOG } from '@/lib/catalog';
 import { breadcrumbSchema, pageMetadata } from '@/lib/seo';
 
 export const dynamicParams = false;
@@ -19,7 +19,7 @@ async function load({ params }: Props) {
 }
 
 function catalogue(name: string) {
-  const amplification = EXPERTISE_ICONS.find((p) => p.slug === 'amplification');
+  const amplification = CATALOG.find((p) => p.slug === 'amplification');
   const found = amplification && 'categories' in amplification && amplification.categories.find((c) => c.name === name);
   if (!found) throw new Error(`Amplification category not in the catalogue: ${name}`);
   return found.subcategories.map((s) => ({ brand: s.brand, products: s.products.map((p) => p.name) }));

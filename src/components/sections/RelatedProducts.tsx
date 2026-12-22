@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { EXPERTISE_ICONS } from '@/lib/constants';
+import { SERVICE_CARDS } from '@/lib/constants';
 
 /** The systems customers most often combine with each service. */
 const RELATED: Record<string, string[]> = {
@@ -20,7 +20,7 @@ const RELATED: Record<string, string[]> = {
 
 /** Internal links to neighbouring systems: helps visitors and search engines move between product pages. */
 export function RelatedProducts({ currentSlug, isDark }: { currentSlug: string; isDark: boolean }) {
-  const related = RELATED[currentSlug].map((slug) => EXPERTISE_ICONS.find((p) => p.slug === slug)!);
+  const related = RELATED[currentSlug].map((slug) => SERVICE_CARDS.find((p) => p.slug === slug)!);
 
   return (
     <nav aria-labelledby="related-title" className="mt-14">

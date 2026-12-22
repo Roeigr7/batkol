@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { Header } from './Header';
@@ -34,9 +35,13 @@ export function ContentPage({ breadcrumb, title, subtitle, bg, children }: Props
       <main className="pt-20">
         <section className="relative py-16 sm:py-20 overflow-hidden">
           <div className={`absolute inset-0 ${isLight ? 'bg-gradient-to-br from-[#f8f6f5] to-[#f0ebe8]' : 'bg-black'}`}>
-            <div
-              className={`absolute inset-0 bg-cover bg-center ${isLight ? 'opacity-10' : 'opacity-20'}`}
-              style={{ backgroundImage: `url(${bg})` }}
+            <Image
+              src={bg}
+              alt=""
+              fill
+              preload
+              sizes="100vw"
+              className={`object-cover ${isLight ? 'opacity-10' : 'opacity-20'}`}
             />
             <div className={`absolute inset-0 bg-gradient-to-br ${isLight ? 'from-[#d97e00]/5 to-[#bf1a22]/5' : 'from-[#d97e00]/10 to-transparent'}`} />
           </div>

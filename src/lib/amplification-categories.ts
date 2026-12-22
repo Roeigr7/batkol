@@ -1,6 +1,6 @@
 /**
  * Own pages for the main amplification categories, as the old site had. The product lists
- * come from the catalogue in constants.ts; only the guidance text lives here.
+ * come from the catalogue in catalog.ts; only the guidance text lives here.
  */
 import type { ServiceSection } from './service-content';
 

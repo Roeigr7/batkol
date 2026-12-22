@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { JsonLd } from '@/components/JsonLd';
 import { ArticlesIndex } from '@/components/sections/ArticlesIndex';
 import { ARTICLES, MENTIONS } from '@/lib/articles';
-import { EXPERTISE_ICONS } from '@/lib/constants';
+import { SERVICE_CARDS } from '@/lib/constants';
 import { breadcrumbSchema, pageMetadata } from '@/lib/seo';
 
 export const metadata: Metadata = pageMetadata({
@@ -21,7 +21,7 @@ export default function ArticlesPage() {
           slug,
           title,
           description,
-          image: EXPERTISE_ICONS.find((p) => p.slug === product)!.bg,
+          image: SERVICE_CARDS.find((p) => p.slug === product)!.bg,
         }))}
         mentions={MENTIONS}
       />
