@@ -20,6 +20,25 @@ const nextConfig: NextConfig = {
   // Enable compression
   compress: true,
   
+  // The leads dashboard is a static app whose scope is /dashboard/ (with the slash), so Next must not strip it there.
+  // The redirect below keeps the default behaviour for every other page.
+  skipTrailingSlashRedirect: true,
+  async redirects() {
+    return [
+      { source: '/:path((?!dashboard/|api/).+)/', destination: '/:path', permanent: true },
+    ];
+  },
+  async rewrites() {
+    return {
+      beforeFiles: [
+        { source: '/dashboard/', destination: '/dashboard/index.html' },
+        { source: '/dashboard/install/', destination: '/dashboard/install/index.html' },
+      ],
+      afterFiles: [],
+      fallback: [],
+    };
+  },
+
   // Headers for caching and security
   async headers() {
     return [
@@ -40,6 +59,11 @@ const nextConfig: NextConfig = {
             value: 'public, max-age=31536000, immutable',
           },
         ],
+      },
+      {
+        // The dashboard files keep their names between versions, so browsers must check for updates
+        source: '/dashboard/:file*',
+        headers: [{ key: 'Cache-Control', value: 'no-cache' }],
       },
       {
         source: '/:path*',
