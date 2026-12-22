@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { legacyRedirects } from "./src/lib/legacy-redirects";
 
 const nextConfig: NextConfig = {
   // Enable React strict mode for better development
@@ -21,10 +22,11 @@ const nextConfig: NextConfig = {
   compress: true,
   
   // The leads dashboard is a static app whose scope is /dashboard/ (with the slash), so Next must not strip it there.
-  // The redirect below keeps the default behaviour for every other page.
+  // The trailing-slash redirect below keeps the default behaviour for every other page.
   skipTrailingSlashRedirect: true,
   async redirects() {
     return [
+      ...legacyRedirects, // old WordPress addresses
       { source: '/:path((?!dashboard/|api/).+)/', destination: '/:path', permanent: true },
     ];
   },
