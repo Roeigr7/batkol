@@ -36,6 +36,10 @@ export const AMPLIFICATION_CATEGORIES: AmplificationCategory[] = [
       {
         title: 'לפני שקונים',
         text: `בדקו כמה כניסות מיקרופון צריך, אם רוצים בלוטוס, ואם תרצו לחבר בעתיד רמקול שני. לשימוש קבוע באולם כדאי לבדוק גם רמקולים פאסיביים עם מגבר נפרד.`,
+        links: [
+          { text: 'אתר BEHRINGER', type: 'external', url: 'https://www.behringer.com/en' },
+          { text: 'אתר TURBOSOUND', type: 'external', url: 'https://www.turbosound.com/en' },
+        ],
       },
     ],
   },
@@ -52,6 +56,9 @@ export const AMPLIFICATION_CATEGORIES: AmplificationCategory[] = [
         text: `לפיזור אחיד עדיף הרבה רמקולים חלשים על פני מעט רמקולים חזקים. ככל שהתקרה נמוכה יותר, כל רמקול מכסה שטח קטן יותר, ולכן צריך יותר רמקולים.
 
 התוצאה הרצויה היא שהלקוח ליד הקופה והלקוח בקצה החנות שומעים אותה עוצמה.`,
+        links: [
+          { text: 'מערכות כריזה לעסק ולמוסד', type: 'internal', url: '/products/pa-equipment' },
+        ],
       },
       {
         title: 'רמקול עם שנאי קו או בלי',
@@ -82,6 +89,9 @@ export const AMPLIFICATION_CATEGORIES: AmplificationCategory[] = [
         text: `מיקרופון יד מתאים כשעוברים בין דוברים. מיקרופון דש משאיר ידיים חופשיות, אבל רגיש יותר לצפצופים כי הוא רחוק מהפה. מיקרופון ראש נשאר במרחק קבוע מהפה, ולכן הוא יציב למורים, למדריכי ספורט ולמרצים.
 
 לפני כל אירוע מחליפים סוללות או טוענים, ומנסים את המיקרופון במקום שבו יעמוד הדובר.`,
+        links: [
+          { text: 'מיקרופונים לבית כנסת', type: 'internal', url: '/articles/synagogue-sound-system' },
+        ],
       },
     ],
   },
@@ -107,6 +117,11 @@ export const AMPLIFICATION_CATEGORIES: AmplificationCategory[] = [
 • מגבר הספק: מקבל צליל ממיקסר נפרד, לאולמות ולאירועים
 • מגבר CLASS D: קל, יעיל ומתחמם פחות, נוח לארון ציוד
 • מגבר מסחרי רב ערוצי: להתקנה קבועה עם כמה אזורים`,
+        links: [
+          { text: 'איך מחשבים מגבר לכריזה', type: 'internal', url: '/articles/pa-system-guide' },
+          { text: 'אתר LAB.GRUPPEN', type: 'external', url: 'https://www.labgruppen.com/en' },
+          { text: 'אתר BEHRINGER', type: 'external', url: 'https://www.behringer.com/en' },
+        ],
       },
     ],
   },
@@ -128,6 +143,10 @@ export const AMPLIFICATION_CATEGORIES: AmplificationCategory[] = [
 • דיגיטלי: שומר הגדרות לכל אירוע, כולל עיבוד צליל, ובחלק מהדגמים אפשר לשלוט מטאבלט. מתאים לבמה ולמפעיל קבוע
 
 כשאין מפעיל בכלל, מיקסר התקנה קטן עם עוצמה קבועה מראש עדיף על שולחן עם עשרות כפתורים.`,
+        links: [
+          { text: 'אתר MIDAS', type: 'external', url: 'https://www.midasconsoles.com/en' },
+          { text: 'אתר BEHRINGER', type: 'external', url: 'https://www.behringer.com/en' },
+        ],
       },
     ],
   },
@@ -145,6 +164,9 @@ export const AMPLIFICATION_CATEGORIES: AmplificationCategory[] = [
 • רמקול: כבל עבה בלי סיכוך. לא משתמשים בכבל מיקרופון לרמקול
 • תאורה: כבל DMX ייעודי, ולא כבל מיקרופון רגיל
 • תמונה: HDMI רגיל למרחק קצר, ו-HDMI אופטי למרחק ארוך`,
+        links: [
+          { text: 'אתר KLOTZ', type: 'external', url: 'https://www.klotz-ais.com/' },
+        ],
       },
       {
         title: 'זמזום או ניתוקים: לפני שמחליפים ציוד',

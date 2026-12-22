@@ -19,6 +19,7 @@ import { COMPANY, EXPERTISE_ICONS } from '@/lib/constants';
 import { RelatedProducts } from '@/components/sections/RelatedProducts';
 import { FaqList } from '@/components/sections/FaqList';
 import { SectionCards } from '@/components/sections/SectionCards';
+import { ServiceSummary } from '@/components/sections/ServiceSummary';
 import { RelatedArticles } from '@/components/sections/RelatedArticles';
 import type { ServiceContent } from '@/lib/service-content';
 import { useTheme } from '@/context/ThemeContext';
@@ -215,7 +216,8 @@ export function ProductView({ slug, serviceContent }: { slug: string; serviceCon
           </div>
 
           <div className="relative z-10 max-w-6xl mx-auto px-6">
-            
+            {serviceContent && <ServiceSummary summary={serviceContent.summary} title={product.title} isDark={isDark} />}
+
             {(hasCategories || hasCategoryGroups) ? (
               <div className="flex flex-col lg:flex-row gap-10">
                 
@@ -720,7 +722,7 @@ export function ProductView({ slug, serviceContent }: { slug: string; serviceCon
                 </svg>
               </div>
               <h2 className={`text-xl font-bold mb-2 ${!isDark ? 'text-[#1a1a1a]' : 'text-white'}`}>
-                מעוניינים במוצר?
+                {serviceContent?.ctaTitle ?? 'מעוניינים במוצר?'}
                 </h2>
               <p className={`text-base mb-6 ${!isDark ? 'text-[#555]' : 'text-white/70'}`}>
                 צרו קשר לקבלת הצעת מחיר מותאמת אישית
