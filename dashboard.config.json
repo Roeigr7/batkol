@@ -1,0 +1,14 @@
+{
+  "businessName": "בת-קול",
+  "logo": "public/logo-dashboard.svg",
+  "palette": { "accent": "#d97e00", "accentDark": "", "dark": "#171717" },
+  "userName": "",
+  "slug": "batkol",
+  "siteUrl": "https://www.batkol.co.il",
+  "whatsapp": "0523920423",
+  "emailsTo": "bk@batkol.co.il",
+  "host": "cloudflare",
+  "oldSheetId": "",
+  "outDir": "/tmp/mydashboard-out",
+  "customersTab": false
+}
