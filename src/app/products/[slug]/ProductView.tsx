@@ -150,7 +150,7 @@ export function ProductView({ product, serviceContent }: { product: CatalogItem;
                 </div>
               <div>
                 <h1 className={`text-2xl sm:text-3xl lg:text-4xl font-bold ${isLightTheme ? 'text-[#1a1a1a]' : 'text-white'} mb-1`}>
-                  {product.title}
+                  {serviceContent?.heading ?? product.title}
                 </h1>
                 <p className={`text-base sm:text-lg ${isLightTheme ? 'text-gray-600' : 'text-white/80'}`}>
                   {product.subtitle}

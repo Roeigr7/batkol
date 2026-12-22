@@ -596,16 +596,16 @@ export default function Home() {
                 אנו מתמחים בתכנון, התקנה ותחזוקה של מערכות אבטחה, כריזה והגברה, וגילוי וכיבוי אש.
               </p>
               <p className="text-lg text-neutral-400 theme-about-text-light mb-4">
-                הצוות המקצועי שלנו כולל טכנאים מוסמכים ומנוסים המתמחים בהתקנת מצלמות אבטחה, 
-                מערכות גילוי פריצה, בקרת כניסה ואינטרקום למגזר העסקי, התעשייתי והפרטי.
+                הצוות המקצועי שלנו כולל טכנאים מוסמכים ומנוסים המתמחים ב<Link href="/products/security-cameras" className="underline underline-offset-4 decoration-[#d97e00]/60 hover:text-[#d97e00] transition-colors">התקנת מצלמות אבטחה בבאר שבע</Link>{', '}
+                <Link href="/products/burglar-alarm" className="underline underline-offset-4 decoration-[#d97e00]/60 hover:text-[#d97e00] transition-colors">מערכות אזעקה</Link> ו<Link href="/products/intercom" className="underline underline-offset-4 decoration-[#d97e00]/60 hover:text-[#d97e00] transition-colors">אינטרקום ובקרת כניסה</Link> למגזר העסקי, התעשייתי והפרטי.
               </p>
               <p className="text-lg text-neutral-400 theme-about-text-light mb-4">
-                אנו מספקים פתרונות מקיפים למערכות כריזה והגברה לבתי ספר, מפעלים, בתי כנסת ואולמות אירועים, 
-                כולל שעוני צלצולים ממוחשבים ומערכות כריזת חירום משולבות.
+                אנו מספקים פתרונות מקיפים ל<Link href="/products/pa-equipment" className="underline underline-offset-4 decoration-[#d97e00]/60 hover:text-[#d97e00] transition-colors">מערכות כריזה</Link> ול<Link href="/products/amplification" className="underline underline-offset-4 decoration-[#d97e00]/60 hover:text-[#d97e00] transition-colors">מערכות הגברה</Link> לבתי ספר, מפעלים, בתי כנסת ואולמות אירועים, 
+                כולל <Link href="/products/bell-clocks" className="underline underline-offset-4 decoration-[#d97e00]/60 hover:text-[#d97e00] transition-colors">שעוני צלצולים</Link> ממוחשבים ומערכות כריזת חירום משולבות.
               </p>
               <p className="text-lg text-neutral-400 theme-about-text-light mb-4">
-                מוסמכים על ידי מכון התקנים הישראלי לבדיקות ותחזוקה של מערכות גילוי וכיבוי אש, 
-                מערכות כריזה משולבות ומערכות שחרור עשן בהתאם לתקנות הבטיחות.
+                מוסמכים על ידי מכון התקנים הישראלי לבדיקות ותחזוקה של <Link href="/products/fire-detection" className="underline underline-offset-4 decoration-[#d97e00]/60 hover:text-[#d97e00] transition-colors">מערכות גילוי וכיבוי אש</Link>{', '}
+                <Link href="/products/integrated-pa" className="underline underline-offset-4 decoration-[#d97e00]/60 hover:text-[#d97e00] transition-colors">מערכות כריזה משולבות</Link> ו<Link href="/products/smoke-release" className="underline underline-offset-4 decoration-[#d97e00]/60 hover:text-[#d97e00] transition-colors">מערכות שחרור עשן</Link> בהתאם לתקנות הבטיחות.
               </p>
               <p className="text-lg text-neutral-400 theme-about-text-light">
                 אנו מציעים שירותי תחזוקה שנתיים מקיפים, ואחריות מלאה על כל עבודה. 

@@ -19,6 +19,8 @@ export interface ServiceSection {
 }
 
 export interface ServiceContent {
+  /** Page heading, in the words people search for. The menu and cards keep the short name */
+  heading: string;
   metaTitle: string;
   metaDescription: string;
   /** Opening box: who and what the service is for, and what to send us */
@@ -31,6 +33,7 @@ export interface ServiceContent {
 
 export const SERVICE_CONTENT: Record<string, ServiceContent> = {
   'fire-detection': {
+    heading: 'מערכות גילוי וכיבוי אש בבאר שבע',
     summary: {
       points: [
         'לעסקים, מוסדות, מפעלים ובנייני מגורים בבאר שבע והדרום',
@@ -127,6 +130,7 @@ export const SERVICE_CONTENT: Record<string, ServiceContent> = {
   },
 
   'smoke-release': {
+    heading: 'מערכות שחרור עשן בבאר שבע והדרום',
     summary: {
       points: [
         'לחדרי מדרגות, לובאים, מחסנים וחניונים',
@@ -207,6 +211,7 @@ export const SERVICE_CONTENT: Record<string, ServiceContent> = {
   },
 
   intercom: {
+    heading: 'אינטרקום ובקרת כניסה בבאר שבע',
     summary: {
       points: [
         'לבניין משותף, לבית פרטי ולמוסדות',
@@ -290,6 +295,7 @@ export const SERVICE_CONTENT: Record<string, ServiceContent> = {
   },
 
   'burglar-alarm': {
+    heading: 'מערכות אזעקה וגילוי פריצה בבאר שבע',
     summary: {
       points: [
         'לבית, לדירה ולעסק',
@@ -363,6 +369,7 @@ export const SERVICE_CONTENT: Record<string, ServiceContent> = {
   },
 
   'security-cameras': {
+    heading: 'התקנת מצלמות אבטחה בבאר שבע',
     summary: {
       points: [
         'לבית, לעסק, למחסן ולמוסד',
@@ -440,6 +447,7 @@ export const SERVICE_CONTENT: Record<string, ServiceContent> = {
   },
 
   'integrated-pa': {
+    heading: 'כריזת חירום משולבת גילוי אש',
     summary: {
       points: [
         'למבנים שהכבאות דורשת בהם כריזת חירום',
@@ -509,6 +517,7 @@ export const SERVICE_CONTENT: Record<string, ServiceContent> = {
   },
 
   'pa-equipment': {
+    heading: 'מערכות כריזה בבאר שבע והדרום',
     summary: {
       points: [
         'לבתי ספר, מפעלים, חנויות ומשרדים',
@@ -580,6 +589,7 @@ export const SERVICE_CONTENT: Record<string, ServiceContent> = {
   },
 
   'bell-clocks': {
+    heading: 'שעוני צלצולים לבתי ספר ולמפעלים',
     summary: {
       points: [
         'לבתי ספר, מפעלים ומקומות עבודה',
@@ -639,6 +649,7 @@ UT-370: עד 6 הודעות או מנגינות, תכנות פשוט וחיבו�
   },
 
   'emergency-call': {
+    heading: 'מערכות קריאת אחות ולחצני מצוקה',
     summary: {
       points: [
         'לבתי אבות, מרפאות, בתי חולים ומקוואות',
@@ -707,6 +718,7 @@ UT-370: עד 6 הודעות או מנגינות, תכנות פשוט וחיבו�
   },
 
   amplification: {
+    heading: 'מערכות הגברה בבאר שבע והדרום',
     summary: {
       points: [
         'לבתי כנסת, אולמות, בתי ספר, עסקים ובמות',
