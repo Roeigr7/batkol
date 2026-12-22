@@ -1,6 +1,8 @@
 import type { MetadataRoute } from 'next';
 import { EXPERTISE_ICONS } from '@/lib/constants';
 import { siteUrl } from '@/lib/seo';
+import { ARTICLES } from '@/lib/articles';
+import { AMPLIFICATION_CATEGORIES } from '@/lib/amplification-categories';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
@@ -13,6 +15,19 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'monthly' as const,
       priority: 0.8,
       images: [`${siteUrl}${p.bg}`],
+    })),
+    ...AMPLIFICATION_CATEGORIES.map((c) => ({
+      url: `${siteUrl}/products/amplification/${c.slug}`,
+      lastModified: now,
+      changeFrequency: 'monthly' as const,
+      priority: 0.6,
+    })),
+    { url: `${siteUrl}/articles`, lastModified: now, changeFrequency: 'weekly', priority: 0.7 },
+    ...ARTICLES.map((a) => ({
+      url: `${siteUrl}/articles/${a.slug}`,
+      lastModified: a.published,
+      changeFrequency: 'yearly' as const,
+      priority: 0.6,
     })),
   ];
 }

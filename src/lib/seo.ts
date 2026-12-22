@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import { COMPANY, EXPERTISE_ICONS } from './constants';
+import { SERVICE_CONTENT } from './service-content';
+import type { Article } from './articles';
 
 export const siteUrl = 'https://www.batkol.co.il';
 
@@ -64,8 +66,9 @@ export const siteMetadata: Metadata = {
 export function productMetadata(slug: string): Metadata {
   const p = EXPERTISE_ICONS.find((x) => x.slug === slug);
   if (!p) return {};
-  const title = `${p.title} בבאר שבע והדרום`;
-  const description = `${p.description} התקנה, תחזוקה ושירות על ידי בת-קול, מוסמכי מכון התקנים מאז 1982. 08-6276698`;
+  const content = SERVICE_CONTENT[slug];
+  const title = content?.metaTitle ?? `${p.title} בבאר שבע והדרום`;
+  const description = content?.metaDescription ?? `${p.description} התקנה, תחזוקה ושירות על ידי בת-קול, מוסמכי מכון התקנים מאז 1982. 08-6276698`;
   const url = `/products/${p.slug}`;
   return {
     title: { absolute: `${title} | ${COMPANY.name}` },
@@ -88,6 +91,7 @@ export function productSchema(slug: string) {
   const p = EXPERTISE_ICONS.find((x) => x.slug === slug);
   if (!p) return null;
   const url = `${siteUrl}/products/${p.slug}`;
+  const faq = SERVICE_CONTENT[slug]?.faq;
   return {
     '@context': 'https://schema.org',
     '@graph': [
@@ -113,6 +117,90 @@ export function productSchema(slug: string) {
           { '@type': 'ListItem', position: 3, name: p.title, item: url },
         ],
       },
+      ...(faq
+        ? [
+            {
+              '@type': 'FAQPage',
+              '@id': `${url}#faq`,
+              mainEntity: faq.map((f) => ({
+                '@type': 'Question',
+                name: f.q,
+                acceptedAnswer: { '@type': 'Answer', text: f.a },
+              })),
+            },
+          ]
+        : []),
+    ],
+  };
+}
+
+/** Metadata for articles and category pages. */
+export function pageMetadata(page: { title: string; description: string; path: string; image: string; published?: string }): Metadata {
+  const title = `${page.title} | ${COMPANY.name}`;
+  const { description } = page;
+  return {
+    title: { absolute: title },
+    description,
+    alternates: { canonical: page.path },
+    openGraph: {
+      ...(page.published ? { type: 'article' as const, publishedTime: page.published } : { type: 'website' as const }),
+      locale: 'he_IL',
+      url: page.path,
+      siteName: COMPANY.name,
+      title,
+      description,
+      images: [{ url: page.image, alt: page.title }],
+    },
+    twitter: { card: 'summary_large_image', title, description, images: [page.image] },
+  };
+}
+
+/** Breadcrumbs under the home page. */
+const breadcrumbList = (items: { name: string; path: string }[]) => ({
+  '@type': 'BreadcrumbList',
+  itemListElement: [{ name: 'דף הבית', path: '' }, ...items].map((b, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: b.name,
+    item: `${siteUrl}${b.path}`,
+  })),
+});
+
+export const breadcrumbSchema = (items: { name: string; path: string }[]) => ({
+  '@context': 'https://schema.org',
+  ...breadcrumbList(items),
+});
+
+export function articleSchema(a: Article, image: string) {
+  const path = `/articles/${a.slug}`;
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Article',
+        '@id': `${siteUrl}${path}#article`,
+        headline: a.title,
+        description: a.description,
+        image: `${siteUrl}${image}`,
+        datePublished: a.published,
+        dateModified: a.published,
+        inLanguage: 'he-IL',
+        mainEntityOfPage: `${siteUrl}${path}`,
+        author: { '@id': `${siteUrl}/#business` },
+        publisher: { '@id': `${siteUrl}/#business` },
+        about: { '@id': `${siteUrl}/products/${a.product}#service` },
+        ...(a.sources ? { citation: a.sources.map((s) => s.url) } : {}),
+      },
+      {
+        '@type': 'FAQPage',
+        '@id': `${siteUrl}${path}#faq`,
+        mainEntity: a.faq.map((f) => ({
+          '@type': 'Question',
+          name: f.q,
+          acceptedAnswer: { '@type': 'Answer', text: f.a },
+        })),
+      },
+      breadcrumbList([{ name: 'מאמרים', path: '/articles' }, { name: a.title, path }]),
     ],
   };
 }
