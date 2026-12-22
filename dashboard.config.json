@@ -9,5 +9,6 @@
   "emailsTo": "bk@batkol.co.il",
   "host": "cloudflare",
   "oldSheetId": "",
-  "outDir": "/tmp/mydashboard-out"
+  "outDir": "/tmp/mydashboard-out",
+  "customersTab": false
 }
