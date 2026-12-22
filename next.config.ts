@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { legacyRedirects } from "./src/lib/legacy-redirects";
 
 const nextConfig: NextConfig = {
   // Enable React strict mode for better development
@@ -20,6 +21,11 @@ const nextConfig: NextConfig = {
   // Enable compression
   compress: true,
   
+  // Old WordPress addresses
+  async redirects() {
+    return legacyRedirects;
+  },
+
   // Headers for caching and security
   async headers() {
     return [

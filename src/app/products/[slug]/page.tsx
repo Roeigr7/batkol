@@ -17,6 +17,8 @@ const AccessibilityButton = dynamic(
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
 import { COMPANY, EXPERTISE_ICONS } from '@/lib/constants';
 import { RelatedProducts } from '@/components/sections/RelatedProducts';
+import { FaqList } from '@/components/sections/FaqList';
+import { SERVICE_CONTENT } from '@/lib/service-content';
 import { useTheme } from '@/context/ThemeContext';
 
 // Type for categories
@@ -79,6 +81,8 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
   if (!product) {
     notFound();
   }
+
+  const serviceContent = SERVICE_CONTENT[product.slug];
 
   // Check if this product has categories (like amplification)
   const hasCategories = 'categories' in product && Array.isArray((product as unknown as ProductWithCategories).categories);
@@ -511,12 +515,30 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
                       )}
                     </div>
                   )}
+                  {/* Product names of the closed categories, so the full catalogue is in the page's HTML before any click */}
+                  <div hidden>
+                    {(hasCategoryGroups ? allCategoriesFromGroups : categories)
+                      .filter((category) => category.name !== activeCategory)
+                      .map((category) => (
+                        <section key={category.name}>
+                          <h3>{category.name}</h3>
+                          <ul>
+                            {[
+                              ...category.products.map((p) => p.name),
+                              ...(category.subcategories ?? []).flatMap((sub) => sub.products.map((p) => p.name)),
+                            ].map((name, i) => (
+                              <li key={i}>{name}</li>
+                            ))}
+                          </ul>
+                        </section>
+                      ))}
+                  </div>
                 </div>
               </div>
             ) : 'contentSections' in product && Array.isArray(product.contentSections) ? (
               /* Multiple content sections with images */
               <div className="space-y-8">
-                {(product.contentSections as Array<{title?: string; subtitle?: string; text?: string; image?: string; images?: string[]; imagesTitles?: string[]; links?: Array<{text: string; type: string; url: string}>; isPromo?: boolean}>).map((section, sectionIndex) => (
+                {([...product.contentSections, ...(serviceContent?.sections ?? [])] as Array<{title?: string; subtitle?: string; text?: string; image?: string; images?: string[]; imagesTitles?: string[]; links?: Array<{text: string; type: string; url: string}>; isPromo?: boolean}>).map((section, sectionIndex) => (
                   <div key={sectionIndex} className={`rounded-2xl overflow-hidden shadow-sm ${section.isPromo ? 'border-2 border-[#d97e00]' : ''} ${!isDark ? 'bg-white border border-gray-100' : 'bg-[#252525] border border-white/10'}`}>
                     {section.isPromo && (
                       <div className="bg-gradient-to-r from-[#d97e00] to-[#bf1a22] text-white text-center py-2 font-bold">
@@ -674,6 +696,15 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
               ))}
             </div>
               </div>
+            )}
+
+            {serviceContent && (
+              <section aria-labelledby="service-faq-title" className="mt-14">
+                <h2 id="service-faq-title" className={`text-2xl font-bold mb-6 ${!isDark ? 'text-[#1a1a1a]' : 'text-white'}`}>
+                  שאלות נפוצות
+                </h2>
+                <FaqList items={serviceContent.faq} isDark={isDark} />
+              </section>
             )}
 
             {/* CTA */}
