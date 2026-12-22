@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { COMPANY, EXPERTISE_ICONS } from './constants';
+import { COMPANY, SERVICE_CARDS } from './constants';
 import { SERVICE_CONTENT } from './service-content';
 import type { Article } from './articles';
 
@@ -38,10 +38,9 @@ export const siteMetadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: '/favicon.ico', sizes: '48x48' },
-      { url: '/icon.svg', type: 'image/svg+xml' },
+      { url: '/icon.svg?v=2', type: 'image/svg+xml' },
     ],
-    apple: '/apple-touch-icon.png',
+    apple: '/apple-touch-icon.png?v=2',
   },
   manifest: '/manifest.json',
   robots: {
@@ -64,7 +63,7 @@ export const siteMetadata: Metadata = {
 
 /** Per-product metadata: own title, description, canonical and share image. */
 export function productMetadata(slug: string): Metadata {
-  const p = EXPERTISE_ICONS.find((x) => x.slug === slug);
+  const p = SERVICE_CARDS.find((x) => x.slug === slug);
   if (!p) return {};
   const content = SERVICE_CONTENT[slug];
   const title = content?.metaTitle ?? `${p.title} בבאר שבע והדרום`;
@@ -88,7 +87,7 @@ export function productMetadata(slug: string): Metadata {
 }
 
 export function productSchema(slug: string) {
-  const p = EXPERTISE_ICONS.find((x) => x.slug === slug);
+  const p = SERVICE_CARDS.find((x) => x.slug === slug);
   if (!p) return null;
   const url = `${siteUrl}/products/${p.slug}`;
   const faq = SERVICE_CONTENT[slug]?.faq;
@@ -264,7 +263,7 @@ export const siteSchema = {
       hasOfferCatalog: {
         '@type': 'OfferCatalog',
         name: 'מערכות מתח נמוך',
-        itemListElement: EXPERTISE_ICONS.map((p) => ({
+        itemListElement: SERVICE_CARDS.map((p) => ({
           '@type': 'Offer',
           itemOffered: {
             '@type': 'Service',

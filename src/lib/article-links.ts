@@ -16,4 +16,13 @@ export const ARTICLE_LINKS: { slug: string; title: string; product: string }[] =
   { slug: 'school-bell-clock-guide', title: 'איך בוחרים שעון צלצולים לבית ספר', product: 'bell-clocks' },
   { slug: 'nurse-call-system-guide', title: 'מערכת קריאת אחות: מדריך לבתי אבות ולמרפאות', product: 'emergency-call' },
   { slug: 'synagogue-sound-system', title: 'מערכת הגברה לבית כנסת: מה צריך ואיך מתכננים', product: 'amplification' },
+  { slug: 'cameras-in-shared-building', title: 'מצלמות אבטחה בבניין משותף: מה מותר, מי מחליט ואיך עושים נכון', product: 'security-cameras' },
+  { slug: 'security-camera-installation-cost', title: 'כמה עולה התקנת מצלמות אבטחה, וממה המחיר מורכב', product: 'security-cameras' },
+  { slug: 'intercom-cost', title: 'כמה עולה אינטרקום לבית פרטי ולבניין משותף', product: 'intercom' },
+  { slug: 'electric-door-lock-guide', title: 'מנעול חשמלי לדלת: סוגים, תקלות ומה עושים כשהדלת לא נפתחת', product: 'intercom' },
+  { slug: 'building-entrance-keypad', title: 'קודן לדלת כניסה לבניין: איך בוחרים, ואיך לא נותנים לכולם להיכנס', product: 'intercom' },
+  { slug: 'alarm-beeping-battery', title: 'מערכת אזעקה מצפצפת: הסיבות והחלפת סוללה', product: 'burglar-alarm' },
+  { slug: 'fire-alarm-panel-guide', title: 'רכזת גילוי אש: מה זה, אילו סוגים יש ומה עושים כשהיא מצפצפת', product: 'fire-detection' },
+  { slug: 'fire-approval-form-4', title: 'אישור כיבוי אש לטופס 4: אילו אישורים צריך למערכות הבטיחות', product: 'fire-detection' },
+  { slug: 'business-sound-system', title: 'מערכת הגברה לעסק: מוזיקת רקע, כריזה ורמקולי תקרה', product: 'amplification' },
 ];

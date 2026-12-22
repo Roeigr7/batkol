@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { JsonLd } from '@/components/JsonLd';
 import { ArticleView } from '@/components/sections/ArticleView';
 import { ARTICLES } from '@/lib/articles';
-import { EXPERTISE_ICONS } from '@/lib/constants';
+import { SERVICE_CARDS } from '@/lib/constants';
 import { articleSchema, pageMetadata } from '@/lib/seo';
 
 export const dynamicParams = false;
@@ -14,7 +14,7 @@ type Props = { params: Promise<{ slug: string }> };
 async function load({ params }: Props) {
   const { slug } = await params;
   const article = ARTICLES.find((a) => a.slug === slug);
-  const service = EXPERTISE_ICONS.find((p) => p.slug === article?.product);
+  const service = SERVICE_CARDS.find((p) => p.slug === article?.product);
   if (!article || !service) notFound();
   return { article, service };
 }

@@ -13,7 +13,7 @@ const AccessibilityButton = dynamic(
   { ssr: false }
 );
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
-import { EXPERTISE_ICONS } from '@/lib/constants';
+import { SERVICE_CARDS } from '@/lib/constants';
 import { useTheme } from '@/context/ThemeContext';
 
 export default function ProductsPage() {
@@ -116,7 +116,7 @@ export default function ProductsPage() {
           <div className="relative max-w-7xl mx-auto px-6 sm:px-8">
             {/* Products Grid - 3x3 on large screens */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
-              {EXPERTISE_ICONS.map((item, index) => (
+              {SERVICE_CARDS.map((item, index) => (
                 <Link 
                   key={index}
                   href={`/products/${item.slug}`}
@@ -124,9 +124,12 @@ export default function ProductsPage() {
                 >
                   {/* Background Image - GPU accelerated smooth transition */}
                   <div className="absolute inset-0 overflow-hidden">
-                    <div 
-                      className="product-bg-image absolute inset-0 bg-cover bg-center opacity-40 group-hover:opacity-90"
-                      style={{ backgroundImage: `url(${item.bg})` }}
+                    <Image
+                      src={item.bg}
+                      alt=""
+                      fill
+                      sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                      className="product-bg-image object-cover opacity-40 group-hover:opacity-90"
                     />
                   </div>
                   

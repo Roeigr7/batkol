@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import Image from "next/image";
 import Link from "next/link";
-import { notFound } from 'next/navigation';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { WhatsAppButton } from '@/components/layout/WhatsAppButton';
@@ -15,7 +14,8 @@ const AccessibilityButton = dynamic(
   { ssr: false }
 );
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
-import { COMPANY, EXPERTISE_ICONS } from '@/lib/constants';
+import { COMPANY } from '@/lib/constants';
+import type { CatalogItem } from '@/lib/catalog';
 import { RelatedProducts } from '@/components/sections/RelatedProducts';
 import { FaqList } from '@/components/sections/FaqList';
 import { SectionCards } from '@/components/sections/SectionCards';
@@ -55,7 +55,7 @@ type ProductWithCategories = {
   readonly categoryGroups?: readonly CategoryGroup[];
 }
 
-export function ProductView({ slug, serviceContent }: { slug: string; serviceContent?: ServiceContent }) {
+export function ProductView({ product, serviceContent }: { product: CatalogItem; serviceContent?: ServiceContent }) {
   const { theme } = useTheme();
   const isDark = theme === 'dark';
   const isLightTheme = theme === 'light';
@@ -76,13 +76,6 @@ export function ProductView({ slug, serviceContent }: { slug: string; serviceCon
     // Use window.location for reliable hash navigation
     window.location.href = '/#contact';
   };
-
-  // Find the product by slug
-  const product = EXPERTISE_ICONS.find((item) => item.slug === slug);
-
-  if (!product) {
-    notFound();
-  }
 
   // Check if this product has categories (like amplification)
   const hasCategories = 'categories' in product && Array.isArray((product as unknown as ProductWithCategories).categories);
@@ -112,11 +105,13 @@ export function ProductView({ slug, serviceContent }: { slug: string; serviceCon
         <section className="relative py-16 sm:py-20 overflow-hidden">
           {/* Background Image */}
           <div className={`absolute inset-0 ${isLightTheme ? 'bg-gradient-to-br from-[#f8f6f5] to-[#f0ebe8]' : 'bg-black'}`}>
-            <div 
-              className={`absolute inset-0 bg-cover bg-center ${isLightTheme ? 'opacity-10' : 'opacity-20'}`}
-              style={{ 
-                backgroundImage: `url(${product.bg})`,
-              }}
+            <Image
+              src={product.bg}
+              alt=""
+              fill
+              preload
+              sizes="100vw"
+              className={`object-cover ${isLightTheme ? 'opacity-10' : 'opacity-20'}`}
             />
             {/* Orange tint overlay */}
             <div className={`absolute inset-0 bg-gradient-to-br ${isLightTheme ? 'from-[#d97e00]/5 to-[#bf1a22]/5' : 'from-[#d97e00]/10 to-transparent'}`} />
@@ -124,7 +119,7 @@ export function ProductView({ slug, serviceContent }: { slug: string; serviceCon
           
           <div className="relative z-10 max-w-6xl mx-auto px-6">
             {/* Breadcrumb */}
-            <nav className="mb-6">
+            <nav className="mb-6" aria-label="נתיב ניווט">
               <ol className="flex items-center gap-2 text-base">
                 <li>
                   <Link href="/" className={`${isLightTheme ? 'text-gray-500 hover:text-gray-700' : 'text-white/70 hover:text-white'} transition-colors`}>
@@ -155,7 +150,7 @@ export function ProductView({ slug, serviceContent }: { slug: string; serviceCon
                 </div>
               <div>
                 <h1 className={`text-2xl sm:text-3xl lg:text-4xl font-bold ${isLightTheme ? 'text-[#1a1a1a]' : 'text-white'} mb-1`}>
-                  {product.title}
+                  {serviceContent?.heading ?? product.title}
                 </h1>
                 <p className={`text-base sm:text-lg ${isLightTheme ? 'text-gray-600' : 'text-white/80'}`}>
                   {product.subtitle}
@@ -229,7 +224,7 @@ export function ProductView({ slug, serviceContent }: { slug: string; serviceCon
                         קטגוריות מוצרים
                       </h2>
                     </div>
-                    <nav className="max-h-[70vh] overflow-y-auto">
+                    <nav className="max-h-[70vh] overflow-y-auto" aria-label="קטגוריות מוצרים">
                       {/* Render category groups with titles */}
                       {hasCategoryGroups ? (
                         categoryGroups.map((group, groupIndex) => (

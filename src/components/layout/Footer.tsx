@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { COMPANY, NAV_LINKS, SERVICES, EXPERTISE_ICONS } from '@/lib/constants';
+import { COMPANY, NAV_LINKS, SERVICES, SERVICE_CARDS } from '@/lib/constants';
 import { useTheme } from '@/context/ThemeContext';
 
 // Reusable phone icon component
@@ -101,7 +101,7 @@ export function Footer() {
                   </a>
                 </li>
                 {/* More services - shown inline on mobile */}
-                {EXPERTISE_ICONS.slice(1, 5).map((item) => (
+                {SERVICE_CARDS.slice(1, 5).map((item) => (
                   <li key={item.title} className="md:hidden">
                     <a 
                       href={`/products/${item.slug}`}
@@ -118,7 +118,7 @@ export function Footer() {
             <div className="hidden md:block">
               <div className="font-semibold text-transparent mb-4 select-none" aria-hidden="true">&nbsp;</div>
               <ul className="space-y-2">
-                {EXPERTISE_ICONS.slice(1, 5).map((item) => (
+                {SERVICE_CARDS.slice(1, 5).map((item) => (
                   <li key={item.title}>
                     <a 
                       href={`/products/${item.slug}`}

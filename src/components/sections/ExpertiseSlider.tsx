@@ -6,7 +6,7 @@ import { Autoplay, Navigation } from 'swiper/modules';
 import type { Swiper as SwiperType } from 'swiper';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { ExpertiseIcon } from '@/components/ui/ExpertiseIcon';
-import { EXPERTISE_ICONS } from '@/lib/constants';
+import { SERVICE_CARDS } from '@/lib/constants';
 
 // Swiper CSS is imported globally in layout.tsx
 
@@ -107,7 +107,7 @@ export function ExpertiseSlider() {
             }}
             className="expertise-slider"
           >
-            {EXPERTISE_ICONS.map((icon, index) => (
+            {SERVICE_CARDS.map((icon, index) => (
               <SwiperSlide key={index}>
                 <ExpertiseIcon
                   src={icon.src}

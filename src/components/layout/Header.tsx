@@ -4,7 +4,7 @@ import { useState, useCallback } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
-import { NAV_LINKS, COMPANY, EXPERTISE_ICONS } from '@/lib/constants';
+import { NAV_LINKS, COMPANY, SERVICE_CARDS } from '@/lib/constants';
 import { useTheme } from '@/context/ThemeContext';
 
 export function Header() {
@@ -141,7 +141,7 @@ export function Header() {
                               isLight ? 'dropdown-scrollbar-light' : 'dropdown-scrollbar-dark'
                             }`}
                           >
-                            {EXPERTISE_ICONS.map((product, idx) => (
+                            {SERVICE_CARDS.map((product, idx) => (
                               <Link
                                 key={product.slug}
                                 href={`/products/${product.slug}`}
@@ -188,7 +188,7 @@ export function Header() {
                                 : 'opacity-0 translate-y-1'
                             }`}
                             style={{
-                              transitionDelay: isProductsOpen ? `${EXPERTISE_ICONS.length * 30 + 50}ms` : '0ms'
+                              transitionDelay: isProductsOpen ? `${SERVICE_CARDS.length * 30 + 50}ms` : '0ms'
                             }}
                           >
                             <Link
@@ -318,7 +318,7 @@ export function Header() {
                           }`}
                         >
                           <div className={`py-2 mr-4 border-r-2 ${isLight ? 'border-neutral-200' : 'border-neutral-700'}`}>
-                            {EXPERTISE_ICONS.map((product) => (
+                            {SERVICE_CARDS.map((product) => (
                               <Link
                                 key={product.slug}
                                 href={`/products/${product.slug}`}
