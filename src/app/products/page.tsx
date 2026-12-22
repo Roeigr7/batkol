@@ -13,15 +13,22 @@ const AccessibilityButton = dynamic(
   { ssr: false }
 );
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
+import { JsonLd } from '@/components/JsonLd';
+import { FaqList } from '@/components/sections/FaqList';
+import { RelatedArticles } from '@/components/sections/RelatedArticles';
 import { SERVICE_CARDS } from '@/lib/constants';
+import { PRODUCTS_FAQ } from '@/lib/faq';
+import { faqSchema } from '@/lib/faq-schema';
 import { useTheme } from '@/context/ThemeContext';
 
 export default function ProductsPage() {
   const { theme } = useTheme();
   const isLight = theme === 'light';
+  const isDark = theme === 'dark';
 
   return (
     <div className="min-h-screen theme-page-bg">
+      <JsonLd data={faqSchema('/products', PRODUCTS_FAQ)} />
       <Header />
 
       <main className="pt-20">
@@ -180,6 +187,12 @@ export default function ProductsPage() {
                 </Link>
               ))}
             </div>
+
+            <section aria-labelledby="products-faq" className="mt-16">
+              <h2 id="products-faq" className={`text-2xl font-bold mb-6 ${isDark ? 'text-white' : 'text-[#1a1a1a]'}`}>שאלות נפוצות</h2>
+              <FaqList items={PRODUCTS_FAQ} isDark={isDark} />
+            </section>
+            <RelatedArticles product="products" isDark={isDark} />
 
             {/* CTA Section */}
             <div className="mt-16 text-center">
