@@ -68,6 +68,7 @@ export const NAV_LINKS = [
   { href: '/#home', label: 'דף הבית' },
   { href: '/#solutions', label: 'הפתרונות שלנו' },
   { href: '/products', label: 'מוצרים' },
+  { href: '/articles', label: 'מאמרים' },
   { href: '/#about', label: 'אודות' },
   { href: '/#contact', label: 'צור קשר' },
 ] as const;
@@ -1821,8 +1822,8 @@ export const EXPERTISE_ICONS = [
     alt: 'מערכות קריאת מצוקה', 
     title: 'מערכות קריאת מצוקה', 
     bg: '/slides/sos-button.jpg', 
-    description: 'לחצני מצוקה לקשישים ונכים עם מערכות אזעקה אישיות וחיבור ישיר למוקד חירום מקצועי.',
-    subtitle: 'פתרונות קריאת מצוקה להגנה על יקיריכם',
+    description: 'מערכת קריאת אחות מתוצרת בת-קול לבתי אבות, מרפאות ומקוואות: לחצני מצוקה בחדרים ובשירותים ולוח תצוגה לצוות.',
+    subtitle: 'מערכות קריאת אחות ולחצני מצוקה למוסדות',
     contentImage: '/products/emergency-call-system.jpg',
     contentImageTitle: 'מערכת קריאת מצוקה BCF',
     contentText: `מערכת קריאת מצוקה לאחות/בלנית

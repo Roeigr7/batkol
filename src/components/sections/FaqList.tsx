@@ -1,5 +1,13 @@
-/** Expandable question list, shared by the home page and the service pages. */
-export function FaqList({ items, isDark }: { items: readonly { q: string; a: string }[]; isDark: boolean }) {
+import Link from 'next/link';
+
+export interface FaqItem {
+  q: string;
+  a: string;
+  link?: { text: string; url: string };
+}
+
+/** Expandable question list, shared by the home page, the service pages and the articles. */
+export function FaqList({ items, isDark }: { items: readonly FaqItem[]; isDark: boolean }) {
   return (
     <div className="space-y-3">
       {items.map((f) => (
@@ -28,6 +36,14 @@ export function FaqList({ items, isDark }: { items: readonly { q: string; a: str
           </summary>
           <p className={`px-6 pb-6 text-base leading-relaxed ${isDark ? 'text-neutral-300' : 'text-neutral-700'}`}>
             {f.a}
+                {f.link && (
+                  <Link
+                    href={f.link.url}
+                    className={`mt-3 block w-fit py-1 font-semibold underline underline-offset-4 ${isDark ? 'text-[#f5b24a]' : 'text-[#a35f00]'}`}
+                  >
+                    {f.link.text}
+                  </Link>
+                )}
           </p>
         </details>
       ))}

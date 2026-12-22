@@ -23,6 +23,18 @@ const PRODUCT_PAGES: Record<string, string> = {
   'מערכות-קריאת-מצוקה': 'emergency-call',
 };
 
+const AMPLIFICATION_PAGES: Record<string, string> = {
+  'רמקולים-מוגברים-ומערכות-הגברה-קומפקט': 'powered-speakers',
+  'רמקולים-שקועי-קיר-תקרה-ותלייה': 'ceiling-wall-speakers',
+  'מערכות-הדרכה-תרגום-והשמעה-אלחוטיות': 'guide-translation-systems',
+  'מכשירי-הגברה-והשמעה-מיוחדים': 'special-devices',
+  'כבלים': 'cables',
+  // Not seen in search results; addresses follow the old site's naming
+  'מיקרופונים-אלחוטיים': 'wireless-microphones',
+  'מיקסרים': 'mixers',
+  'מגברים': 'amplifiers',
+};
+
 // Requests arrive percent-encoded, so the Hebrew paths are matched in that form
 const to = (path: string, destination: string): Redirect => ({
   source: path.split('/').map((s) => (s.startsWith(':') ? s : encodeURIComponent(s))).join('/'),
@@ -31,6 +43,9 @@ const to = (path: string, destination: string): Redirect => ({
 });
 
 export const legacyRedirects: Redirect[] = [
+  ...Object.entries(AMPLIFICATION_PAGES).map(([old, slug]) =>
+    to(`/מוצרים/מערכות-הגברה/${old}`, `/products/amplification/${slug}`),
+  ),
   // ":rest*" also covers sub-pages, such as the amplification categories
   ...Object.entries(PRODUCT_PAGES).map(([old, slug]) => to(`/מוצרים/${old}/:rest*`, `/products/${slug}`)),
   to('/מוצרים/:rest*', '/products'),

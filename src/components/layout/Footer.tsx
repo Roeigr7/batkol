@@ -54,7 +54,7 @@ export function Footer() {
           <nav aria-label="Footer navigation">
             <h2 className={`text-base font-semibold mb-4 ${isLight ? 'text-neutral-900' : 'text-white'}`}>קישורים מהירים</h2>
             <ul className="space-y-2">
-              {NAV_LINKS.slice(0, 4).map((link) => (
+              {NAV_LINKS.slice(0, 5).map((link) => (
                 <li key={link.href}>
                   <a 
                     href={link.href} 
