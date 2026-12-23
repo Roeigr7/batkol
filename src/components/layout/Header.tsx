@@ -67,8 +67,43 @@ export function Header() {
       >
         <div className="max-w-7xl mx-auto px-6 sm:px-8">
           <div className="flex justify-between items-center h-20">
-            {/* Logo */}
-            <div className="flex items-center">
+            {/* Mobile Menu Button - first in RTL, so it sits on the right */}
+            <button 
+              className={`lg:hidden p-2 rounded-lg transition-all duration-200 hover:bg-black/5 active:scale-95 ${isLight ? 'text-neutral-700' : 'text-neutral-300'}`}
+              aria-label={isMenuOpen ? "סגור תפריט ניווט" : "פתח תפריט ניווט"}
+              aria-expanded={isMenuOpen}
+              onClick={toggleMenu}
+            >
+              <div className="relative w-6 h-6">
+                {/* Hamburger icon */}
+                <svg 
+                  className={`w-6 h-6 absolute inset-0 transition-all duration-300 ${
+                    isMenuOpen ? 'opacity-0 rotate-90 scale-50' : 'opacity-100 rotate-0 scale-100'
+                  }`} 
+                  fill="none" 
+                  stroke="currentColor" 
+                  viewBox="0 0 24 24" 
+                  aria-hidden="true"
+                >
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+                {/* Close icon */}
+                <svg 
+                  className={`w-6 h-6 absolute inset-0 transition-all duration-300 ${
+                    isMenuOpen ? 'opacity-100 rotate-0 scale-100' : 'opacity-0 -rotate-90 scale-50'
+                  }`} 
+                  fill="none" 
+                  stroke="currentColor" 
+                  viewBox="0 0 24 24" 
+                  aria-hidden="true"
+                >
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </div>
+            </button>
+
+            {/* Logo - left side when the menu button is shown, right side on desktop */}
+            <div className="flex items-center order-last lg:order-none">
               <a 
                 href="/#home" 
                 aria-label={`${COMPANY.name} - דף הבית`}
@@ -232,41 +267,6 @@ export function Header() {
               </svg>
               <span>{COMPANY.phone}</span>
             </a>
-
-            {/* Mobile Menu Button */}
-            <button 
-              className={`lg:hidden p-2 rounded-lg transition-all duration-200 hover:bg-black/5 active:scale-95 ${isLight ? 'text-neutral-700' : 'text-neutral-300'}`}
-              aria-label={isMenuOpen ? "סגור תפריט ניווט" : "פתח תפריט ניווט"}
-              aria-expanded={isMenuOpen}
-              onClick={toggleMenu}
-            >
-              <div className="relative w-6 h-6">
-                {/* Hamburger icon */}
-                <svg 
-                  className={`w-6 h-6 absolute inset-0 transition-all duration-300 ${
-                    isMenuOpen ? 'opacity-0 rotate-90 scale-50' : 'opacity-100 rotate-0 scale-100'
-                  }`} 
-                  fill="none" 
-                  stroke="currentColor" 
-                  viewBox="0 0 24 24" 
-                  aria-hidden="true"
-                >
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-                </svg>
-                {/* Close icon */}
-                <svg 
-                  className={`w-6 h-6 absolute inset-0 transition-all duration-300 ${
-                    isMenuOpen ? 'opacity-100 rotate-0 scale-100' : 'opacity-0 -rotate-90 scale-50'
-                  }`} 
-                  fill="none" 
-                  stroke="currentColor" 
-                  viewBox="0 0 24 24" 
-                  aria-hidden="true"
-                >
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </div>
-            </button>
           </div>
 
           {/* Mobile Menu */}
