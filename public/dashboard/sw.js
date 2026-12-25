@@ -1,7 +1,7 @@
 /* The dashboard's service worker: opens the app without a network, and shows notifications.
    build/pwa.ts fills in VERSION and FILES. Data is never kept here: it always comes live from /api. */
-const CACHE = 'crm-212076ff71fd';
-const FILES = ["assets/index-CeUuSBSV.js","assets/browser-bfi3VeIH.js","assets/cards-view-BvG2iRCw.js","assets/insights-view-5K4Tk3VU.js","assets/universal-single-thread-DyP5-gii.js","assets/universal-single-thread-ZVCzKNtv.js","assets/workspace-DORLSDUT.js","assets/index-CBjxjq83.css","brand/font.css","brand/logo.svg","brand/fonts/heebo-hebrew-400-normal.woff2","brand/fonts/heebo-hebrew-600-normal.woff2","brand/fonts/heebo-hebrew-700-normal.woff2","brand/fonts/heebo-latin-400-normal.woff2","brand/fonts/heebo-latin-600-normal.woff2","brand/fonts/heebo-latin-700-normal.woff2","icons/icon-192.png","icons/badge-96.png"];
+const CACHE = 'crm-78b90eaf9fd5';
+const FILES = ["assets/index-dCuvQ-zU.js","assets/browser-bfi3VeIH.js","assets/cards-view-DDRs9c8R.js","assets/insights-view-B7gf8jxO.js","assets/universal-single-thread-DyP5-gii.js","assets/universal-single-thread-ZVCzKNtv.js","assets/workspace-IR9-PQhy.js","assets/index-CAL4mfNJ.css","brand/font.css","brand/logo.svg","brand/fonts/heebo-hebrew-400-normal.woff2","brand/fonts/heebo-hebrew-600-normal.woff2","brand/fonts/heebo-hebrew-700-normal.woff2","brand/fonts/heebo-latin-400-normal.woff2","brand/fonts/heebo-latin-600-normal.woff2","brand/fonts/heebo-latin-700-normal.woff2","icons/icon-192.png","icons/badge-96.png"];
 const isOld = (name) => /-dash-v\d+$/.test(name);
 
 /** Right after an update a file may not have reached the nearest server yet, and some hosts answer with a page instead of "not found".
