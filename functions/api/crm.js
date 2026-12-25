@@ -1,0 +1,1085 @@
+// Made by v2/clients/batkol/publish.sh in mydashboard-template. Do not edit.
+// src/config/schema.ts
+/** Columns the system adds to every tab. A client field may not reuse these names. */
+const RESERVED_KEYS = [
+	"id",
+	"created_at",
+	"updated_at",
+	"customer_id",
+	"lead_id",
+	"checksum"
+];
+const entitiesOf = (c) => c.customers ? ["leads", "customers"] : ["leads"];
+function configErrors(c) {
+	const errors = [];
+	const entities = entitiesOf(c);
+	const field = (e, key) => c[e]?.fields.find((f) => f.key === key);
+	const checkConditions = (e, list, where) => {
+		for (const cond of list) {
+			if ("stage" in cond) continue;
+			const f = field(e, cond.field);
+			if (!f && cond.field !== "created_at" && cond.field !== "updated_at") errors.push(`${where}: unknown field "${cond.field}" in ${e}`);
+			else if (f?.type === "select" && cond.value !== void 0) {
+				for (const v of [cond.value].flat()) if (!f.options?.some((o) => o.value === v)) errors.push(`${where}: "${v}" is not an option of ${e}.${f.key}`);
+			}
+		}
+	};
+	if (!/^[a-z0-9]+$/.test(c.brand.slug)) errors.push("brand.slug may contain only a-z and 0-9");
+	if (!/^#[0-9a-f]{6}$/i.test(c.brand.iconBackground)) errors.push("brand.iconBackground must be a colour like #0b6a8a");
+	if (c.leads.sheetTab === c.customers?.sheetTab) errors.push("leads and customers need different sheetTab names");
+	for (const e of entities) {
+		const schema = c[e];
+		const seen = /* @__PURE__ */ new Set();
+		for (const f of schema.fields) {
+			const at = `${e}.${f.key}`;
+			if (!/^[a-z][a-z0-9_]*$/.test(f.key)) errors.push(`${at}: key must be snake_case English`);
+			if (RESERVED_KEYS.includes(f.key)) errors.push(`${at}: this key is reserved for the system`);
+			if (seen.has(f.key)) errors.push(`${at}: key appears twice`);
+			seen.add(f.key);
+			const options = f.options ?? [];
+			if (f.type === "select" && !options.length) errors.push(`${at}: a select needs options`);
+			if (f.closed && (f.type !== "multiselect" || !options.length)) errors.push(`${at}: closed is for a multiselect with options`);
+			if (f.closed && options.some((o) => /[,\n]/.test(o.label))) errors.push(`${at}: a comma separates the choices, so a label can't have one`);
+			if (f.type === "order") {
+				if (!options.length) errors.push(`${at}: an order needs its products as options`);
+				if (options.some((o) => /[,\n]/.test(o.label))) errors.push(`${at}: a product's label can't have a comma`);
+				const total = f.totalField === void 0 ? void 0 : field(e, f.totalField);
+				if (f.totalField !== void 0 && (total?.type !== "number" || !total.readOnly)) errors.push(`${at}: totalField must be a readOnly number field`);
+			}
+			if (new Set(options.map((o) => o.value)).size !== options.length) errors.push(`${at}: two options share a value`);
+			if (new Set(options.map((o) => o.label)).size !== options.length) errors.push(`${at}: two options share a label`);
+			if (f.type === "select" && f.default !== void 0 && !options.some((o) => o.value === f.default)) errors.push(`${at}: default is not one of the options`);
+		}
+		if (!field(e, "name")) errors.push(`${e}: a "name" field is mandatory`);
+		const status = field(e, "status");
+		if (status?.type !== "select") errors.push(`${e}: a "status" field of type select is mandatory`);
+		else if (status.options?.some((o) => !o.stage)) errors.push(`${e}.status: every option needs a stage`);
+		checkConditions(e, [{
+			field: schema.defaultSort.field,
+			op: "notEmpty"
+		}], `${e}.defaultSort`);
+		for (const p of schema.presets) checkConditions(e, p.where, `${e} preset "${p.id}"`);
+	}
+	if (!c.kpis.length || c.kpis.length > 4) errors.push("kpis: between one and four");
+	for (const k of c.kpis) {
+		if (!c[k.entity]) errors.push(`kpi "${k.id}": there are no ${k.entity}`);
+		checkConditions(k.entity, [...k.where, ...k.of ?? []], `kpi "${k.id}"`);
+		if (k.metric === "sum" && !["number", "currency"].includes(field(k.entity, k.field ?? "")?.type ?? "")) errors.push(`kpi "${k.id}": sum needs a number or currency field`);
+	}
+	for (const key of c.insights.breakdowns) {
+		const f = field("leads", key);
+		if (f?.type !== "select" && !(f?.type === "multiselect" && f.closed)) errors.push(`insights: "${key}" is not a select field, or a closed multiselect, of leads`);
+	}
+	if (c.insights.quotes) checkConditions("leads", [{
+		field: "status",
+		op: "is",
+		value: c.insights.quotes.status
+	}], "insights.quotes");
+	if (c.insights.valueField && !["number", "currency"].includes(field("leads", c.insights.valueField)?.type ?? "")) errors.push("insights.valueField must be a number or currency field of leads");
+	if (c.customers && !c.conversion) errors.push("conversion is missing");
+	if (c.customers && c.conversion) {
+		for (const [to, from] of Object.entries(c.conversion.copy)) {
+			if (!field("customers", to)) errors.push(`conversion: unknown customer field "${to}"`);
+			if (!field("leads", from)) errors.push(`conversion: unknown lead field "${from}"`);
+		}
+		checkConditions("leads", [{
+			field: "status",
+			op: "is",
+			value: c.conversion.leadStatus
+		}], "conversion.leadStatus");
+		checkConditions("customers", [{
+			field: "status",
+			op: "is",
+			value: c.conversion.customerStatus
+		}], "conversion.customerStatus");
+	}
+	for (const t of c.whatsappTemplates) {
+		if (!c[t.entity]) errors.push(`whatsapp template "${t.id}": there are no ${t.entity}`);
+		for (const [, key] of t.text.matchAll(/\{(\w+)\}/g)) if (key !== "brand" && !field(t.entity, key)) errors.push(`whatsapp template "${t.id}": unknown field "${key}"`);
+	}
+	return errors;
+}
+/** Stands in for the customers of a dashboard without them, so that the rest of the code needs no special cases. Never shown. */
+const NO_CUSTOMERS = {
+	sheetTab: "",
+	labels: {
+		one: "",
+		many: "",
+		add: ""
+	},
+	defaultSort: {
+		field: "created_at",
+		dir: "desc"
+	},
+	presets: [],
+	fields: [{
+		key: "name",
+		label: "",
+		type: "text"
+	}, {
+		key: "status",
+		label: "",
+		type: "select",
+		options: [{
+			value: "none",
+			label: "",
+			stage: "open"
+		}]
+	}]
+};
+function defineConfig(config) {
+	const errors = configErrors(config);
+	if (errors.length) throw new Error("dashboard.config.ts:\n- " + errors.join("\n- "));
+	return {
+		...config,
+		entities: entitiesOf(config),
+		customers: config.customers ?? NO_CUSTOMERS,
+		conversion: config.conversion ?? {
+			leadStatus: "",
+			customerStatus: "",
+			copy: {}
+		},
+		tasks: config.tasks ?? false,
+		demo: {
+			...config.demo,
+			leads: config.demo.leads,
+			customers: config.customers ? config.demo.customers ?? [] : []
+		}
+	};
+}
+// dashboard.config.ts
+/**
+* Batkol (בת-קול), served by the client's own site at /dashboard/. The build copies this folder over the project first:
+*   cp -r clients/batkol/. . && npm run build
+*/
+var dashboard_config_default = defineConfig({
+	brand: {
+		name: "בת-קול",
+		slug: "batkolcrm",
+		siteUrl: "https://www.batkol.co.il",
+		logo: {
+			light: "brand/logo.svg",
+			dark: "brand/logo.svg"
+		},
+		iconBackground: "#171717",
+		userName: ""
+	},
+	locale: {
+		language: "he",
+		direction: "rtl",
+		timeZone: "Asia/Jerusalem",
+		currency: "ILS",
+		phoneCountryCode: "972"
+	},
+	theme: {
+		font: {
+			family: "Heebo",
+			stylesheet: "brand/font.css"
+		},
+		radius: "0.5rem",
+		light: {
+			background: "#ffffff",
+			foreground: "#171717",
+			card: "#ffffff",
+			"card-foreground": "#171717",
+			popover: "#ffffff",
+			"popover-foreground": "#171717",
+			primary: "#b35e00",
+			"primary-foreground": "#ffffff",
+			secondary: "#f1f1f0",
+			"secondary-foreground": "#171717",
+			muted: "#fafafa",
+			"muted-foreground": "#5a5a5a",
+			accent: "#fdebd0",
+			"accent-foreground": "#5c3100",
+			destructive: "#b3261e",
+			border: "#e2e2e2",
+			input: "#c8c8c8",
+			ring: "#d97e00"
+		},
+		dark: {
+			background: "#171717",
+			foreground: "#f5f5f5",
+			card: "#1f1f1f",
+			"card-foreground": "#f5f5f5",
+			popover: "#262626",
+			"popover-foreground": "#f5f5f5",
+			primary: "#f7941d",
+			"primary-foreground": "#171717",
+			secondary: "#303030",
+			"secondary-foreground": "#f5f5f5",
+			muted: "#1b1b1b",
+			"muted-foreground": "#b5b5b5",
+			accent: "#4a2f0c",
+			"accent-foreground": "#ffd09a",
+			destructive: "#ff8a80",
+			border: "#3a3a3a",
+			input: "#525252",
+			ring: "#f7941d"
+		},
+		tones: {
+			light: {
+				blue: {
+					bg: "#dbe9fb",
+					text: "#174a8b"
+				},
+				amber: {
+					bg: "#fdeec2",
+					text: "#6e4a00"
+				},
+				violet: {
+					bg: "#e9e2fb",
+					text: "#4b2f97"
+				},
+				green: {
+					bg: "#d7f3df",
+					text: "#145230"
+				},
+				red: {
+					bg: "#fde3e0",
+					text: "#8f1d12"
+				},
+				gray: {
+					bg: "#e9ecee",
+					text: "#47525a"
+				}
+			},
+			dark: {
+				blue: {
+					bg: "#1b3454",
+					text: "#a9cdfb"
+				},
+				amber: {
+					bg: "#43350f",
+					text: "#f6d47a"
+				},
+				violet: {
+					bg: "#352a59",
+					text: "#cdbdf9"
+				},
+				green: {
+					bg: "#173d28",
+					text: "#9be0b4"
+				},
+				red: {
+					bg: "#4a1f1b",
+					text: "#ffb3ab"
+				},
+				gray: {
+					bg: "#2b363c",
+					text: "#c2ccd2"
+				}
+			}
+		}
+	},
+	defaultView: {
+		desktop: "table",
+		mobile: "cards"
+	},
+	leads: {
+		sheetTab: "פניות",
+		labels: {
+			one: "ליד",
+			many: "לידים",
+			add: "ליד חדש"
+		},
+		fields: [
+			{
+				key: "name",
+				label: "שם",
+				type: "text",
+				required: true,
+				onCard: true,
+				width: 180,
+				section: "contact"
+			},
+			{
+				key: "status",
+				label: "סטטוס",
+				type: "select",
+				required: true,
+				default: "new",
+				onCard: true,
+				width: 140,
+				options: [
+					{
+						value: "new",
+						label: "חדש",
+						tone: "green",
+						stage: "open",
+						synonyms: [
+							"חדשים",
+							"לא נענה",
+							"לא נענו",
+							"לא טופל",
+							"לא טופלו"
+						]
+					},
+					{
+						value: "contacted",
+						label: "חזרתי אליו",
+						tone: "amber",
+						stage: "open",
+						synonyms: ["יצרנו קשר", "דיברנו"]
+					},
+					{
+						value: "scheduled",
+						label: "נקבע",
+						tone: "blue",
+						stage: "won",
+						synonyms: ["נסגר", "סגרנו"]
+					},
+					{
+						value: "lost",
+						label: "לא רלוונטי",
+						tone: "gray",
+						stage: "lost",
+						synonyms: ["אבוד", "ירד"]
+					}
+				]
+			},
+			{
+				key: "phone",
+				label: "טלפון",
+				type: "phone",
+				onCard: true,
+				width: 175,
+				section: "contact",
+				synonyms: [
+					"נייד",
+					"מספר",
+					"פלאפון"
+				]
+			},
+			{
+				key: "message",
+				label: "הודעה",
+				type: "textarea",
+				onCard: true,
+				width: 280,
+				section: "request",
+				synonyms: ["פנייה", "תוכן"]
+			},
+			{
+				key: "notes",
+				label: "מה ענה / הערות",
+				type: "textarea",
+				onCard: true,
+				width: 280,
+				synonyms: ["הערות"]
+			},
+			{
+				key: "email",
+				label: "דוא״ל",
+				type: "email",
+				width: 220,
+				section: "contact",
+				synonyms: ["מייל", "אימייל"]
+			},
+			{
+				key: "page",
+				label: "עמוד",
+				type: "text",
+				default: "הוזן ידנית",
+				width: 170,
+				section: "source",
+				readOnly: true,
+				synonyms: ["מקור"]
+			}
+		],
+		defaultSort: {
+			field: "created_at",
+			dir: "desc"
+		},
+		presets: [{
+			id: "late",
+			label: "מחכים מעל יומיים",
+			where: [{
+				field: "status",
+				op: "is",
+				value: "new"
+			}, {
+				field: "created_at",
+				op: "onOrBefore",
+				value: "-3d"
+			}]
+		}, {
+			id: "scheduled",
+			label: "נקבעו",
+			where: [{
+				field: "status",
+				op: "is",
+				value: "scheduled"
+			}]
+		}]
+	},
+	customers: null,
+	kpis: [
+		{
+			id: "total_leads",
+			label: "כל הלידים",
+			entity: "leads",
+			metric: "count",
+			where: []
+		},
+		{
+			id: "new_leads",
+			label: "לידים חדשים",
+			entity: "leads",
+			metric: "count",
+			where: [{
+				field: "status",
+				op: "is",
+				value: "new"
+			}],
+			tone: "green"
+		},
+		{
+			id: "open_leads",
+			label: "ממתינים לטיפול",
+			entity: "leads",
+			metric: "count",
+			where: [{ stage: "open" }]
+		}
+	],
+	insights: {
+		breakdowns: [],
+		quotes: {
+			status: "contacted",
+			label: "חזרתי אליהם"
+		}
+	},
+	whatsappTemplates: [{
+		id: "first_reply",
+		label: "תגובה ראשונה",
+		entity: "leads",
+		text: "היי {name}, כאן {brand}. קיבלנו את הפנייה שלך ונשמח לעזור. מתי נוח לדבר?"
+	}],
+	sync: {
+		endpoint: "/api/crm",
+		debounceMs: 600,
+		pollMs: 3e4,
+		maxBatch: 50,
+		retries: 2
+	},
+	assistant: {
+		enabled: true,
+		examples: [
+			"תראה לי לידים מהשבוע האחרון שלא נענו",
+			"תסמן את יוסי כהן כחזרתי אליו",
+			"תעדכן את הטלפון של שרה לוי ל-050-0000009"
+		],
+		llm: null
+	},
+	demo: {
+		leads: [],
+		customers: []
+	}
+});
+// src/config/sheet-schema.ts
+const entity = (e) => ({
+	tab: e.sheetTab,
+	fields: e.fields.map((f) => ({
+		key: f.key,
+		label: f.label,
+		type: f.type,
+		...(f.type === "select" || f.type === "order") && { options: f.options.map((o) => [o.value, o.label]) },
+		...f.totalField && { totalField: f.totalField },
+		...f.required && { required: true },
+		...f.default !== void 0 && { default: f.default }
+	}))
+});
+/** FNV-1a: short and stable. It only detects change, it is not a security feature. */
+function hash(text) {
+	let h = 0x811c9dc5;
+	for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
+	return (h >>> 0).toString(16).padStart(8, "0");
+}
+function toSheetSchema(config) {
+	const entities = {
+		leads: entity(config.leads),
+		...config.entities.includes("customers") && { customers: entity(config.customers) }
+	};
+	return {
+		hash: hash(JSON.stringify(entities)),
+		entities
+	};
+}
+// server/copy.ts
+const KEY = "list";
+const DAY_MS = 864e5;
+const KEEP_SECONDS = 2592e3;
+/** Changes whenever a row is added, edited or deleted. */
+function markOf(state) {
+	return [state.leads, state.customers].map((list) => list ?? []).map((list) => `${list.length}:${list.reduce((last, r) => r.updated_at > last ? r.updated_at : last, "")}`).join("|");
+}
+/** The kept list as JSON text, or null when there is none for these columns. */
+async function readCopy(store, schema) {
+	try {
+		const { value, metadata } = await store?.getWithMetadata(KEY, "text") ?? {
+			value: null,
+			metadata: null
+		};
+		return metadata?.schema === schema ? value : null;
+	} catch {
+		return null;
+	}
+}
+/** Writes only what is new: the free plan has 1,000 writes a day for all sites together. */
+async function keepCopy(store, state, text) {
+	if (!store || !state.ok) return;
+	try {
+		const info = {
+			schema: String(state.schemaHash),
+			mark: markOf(state),
+			at: Date.now()
+		};
+		const { metadata } = await store.getWithMetadata(KEY, "text");
+		if (metadata?.dropped && !(Date.parse(String(state.serverTime)) > metadata.dropped)) return;
+		if (metadata?.schema === info.schema && metadata.mark === info.mark && info.at - metadata.at < DAY_MS) return;
+		await store.put(KEY, text, {
+			expirationTtl: KEEP_SECONDS,
+			metadata: info
+		});
+	} catch (error) {
+		console.error("copy not kept", error);
+	}
+}
+/** After a deletion: a deleted person must not stay in the copy. The next full reading writes a new one. */
+async function dropCopy(store) {
+	const at = Date.now();
+	try {
+		await store?.put(KEY, "", {
+			expirationTtl: KEEP_SECONDS,
+			metadata: {
+				schema: "",
+				mark: "",
+				at,
+				dropped: at
+			}
+		});
+	} catch (error) {
+		console.error("copy not deleted", error);
+	}
+}
+// src/data/formula.ts
+/**
+* Text that a spreadsheet would run instead of showing: it starts with = + - or @, maybe after a space.
+* Phones and plain numbers are safe as they are. Code.gs guards what is written to the sheet's own columns.
+*/
+const RISKY = /^\s*[=@+\-]/;
+const NUMBER = /^\s*[+-]?[\d\s().,-]*$/;
+const isRisky = (text) => RISKY.test(text) && !NUMBER.test(text) || /^[\t\r]/.test(text);
+/** For tabs whose cells hold plain text, where a ' could show: an invisible direction mark comes first. */
+const MARK = "‎";
+const markText = (text) => isRisky(text) ? MARK + text : text;
+const unmarkText = (text) => text.startsWith(MARK) && isRisky(text.slice(1)) ? text.slice(1) : text;
+// server/env.ts
+const json = (status, body, headers = {}) => jsonText(status, JSON.stringify(body), headers);
+/** For a body that is JSON text already. */
+const jsonText = (status, text, headers = {}) => new Response(text, {
+	status,
+	headers: {
+		"Content-Type": "application/json; charset=utf-8",
+		"Cache-Control": "no-store",
+		"X-Robots-Tag": "noindex, nofollow",
+		"X-Content-Type-Options": "nosniff",
+		...headers
+	}
+});
+/** Calls the Apps Script. Never throws: a network problem comes back as a retryable error. */
+async function sheet(env, action, body = {}, timeoutMs = 6e4) {
+	if (!env.SHEET_URL || !env.SHEET_TOKEN) return {
+		ok: false,
+		error: "not-configured"
+	};
+	try {
+		return await (await fetch(env.SHEET_URL, {
+			method: "POST",
+			headers: { "Content-Type": "text/plain;charset=utf-8" },
+			body: JSON.stringify({
+				...body,
+				action,
+				token: env.SHEET_TOKEN
+			}),
+			signal: AbortSignal.timeout(timeoutMs)
+		})).json();
+	} catch {
+		return {
+			ok: false,
+			error: "sheet-unreachable",
+			retryable: true
+		};
+	}
+}
+// server/session.ts
+const DAYS = 365;
+const encoder$1 = new TextEncoder();
+const base64url = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+function users(env) {
+	if (env.DASHBOARD_USERS) try {
+		return JSON.parse(env.DASHBOARD_USERS);
+	} catch {
+		return {};
+	}
+	return env.DASHBOARD_PASSWORD ? { "": env.DASHBOARD_PASSWORD } : {};
+}
+const hmac = async (key, text) => crypto.subtle.sign("HMAC", await crypto.subtle.importKey("raw", key, {
+	name: "HMAC",
+	hash: "SHA-256"
+}, false, ["sign"]), encoder$1.encode(text));
+async function sign(env, text) {
+	const secret = await crypto.subtle.digest("SHA-256", encoder$1.encode(JSON.stringify([users(env), env.SHEET_TOKEN ?? ""])));
+	return base64url(await hmac(secret, text));
+}
+/** Compares without revealing, through timing, how much of the text was right. */
+async function same(a, b) {
+	const key = crypto.getRandomValues(/* @__PURE__ */ new Uint8Array(32));
+	const [x, y] = await Promise.all([hmac(key, a), hmac(key, b)]);
+	const [u, v] = [new Uint8Array(x), new Uint8Array(y)];
+	return u.reduce((diff, byte, i) => diff | byte ^ v[i], 0) === 0;
+}
+/** The name that goes with a password, or null when it is wrong. */
+async function checkPassword(env, password) {
+	let found = null;
+	for (const [name, expected] of Object.entries(users(env))) if (expected && await same(password, expected)) found = name;
+	return found;
+}
+const cookieName = (slug) => `${slug}_crm`;
+async function sessionCookie(env, slug, user) {
+	const flags = "Path=/api/crm; HttpOnly; Secure; SameSite=Strict";
+	if (user === null) return `${cookieName(slug)}=; ${flags}; Max-Age=0`;
+	const body = `${Date.now() + DAYS * 864e5}.${base64url(encoder$1.encode(user))}`;
+	return `${cookieName(slug)}=${body}.${await sign(env, body)}; ${flags}; Max-Age=${DAYS * 86400}`;
+}
+/** Name of the signed-in user ('' with a shared password), or null. */
+async function signedInUser(request, env, slug) {
+	const [expires, name, signature] = ((request.headers.get("cookie") ?? "").split(/;\s*/).find((c) => c.startsWith(cookieName(slug) + "="))?.slice(slug.length + 5) ?? "").split(".");
+	if (!expires || name === void 0 || !signature || !(Number(expires) > Date.now())) return null;
+	if (!await same(signature, await sign(env, `${expires}.${name}`))) return null;
+	return new TextDecoder().decode(Uint8Array.from(atob(name.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0)));
+}
+// server/limit.ts
+const MOST = 10;
+const WINDOW_MS = 9e5;
+const tries = /* @__PURE__ */ new Map();
+/** The address, unreadable. One home or phone gets a whole /64 of IPv6 addresses, so those count as one. */
+async function keyOf(request, env) {
+	const ip = request.headers.get("cf-connecting-ip") ?? "";
+	return `tries:${await sign(env, `tries:${ip.includes(":") ? groups(ip).slice(0, 4).join(":") : ip}`)}`;
+}
+function groups(ip) {
+	const [start = "", end] = ip.split("::");
+	const first = start.split(":").filter(Boolean);
+	const last = (end ?? "").split(":").filter(Boolean);
+	return [
+		...first,
+		...Array(Math.max(0, 8 - first.length - last.length)).fill("0"),
+		...last
+	];
+}
+/** Counts a try before the password is checked, so that many at once are counted too. */
+async function startTry(request, env) {
+	const key = await keyOf(request, env);
+	const now = Date.now();
+	for (const [k, t] of tries) if (t.until <= now) tries.delete(k);
+	const mine = tries.get(key) ?? {
+		count: 0,
+		until: now + WINDOW_MS
+	};
+	tries.set(key, mine);
+	mine.count += 1;
+	let refused = mine.count > MOST;
+	if (!refused) try {
+		refused = !!(await env.CRM_COPY?.getWithMetadata(key, "text"))?.value;
+	} catch {}
+	return {
+		refused,
+		right: () => {
+			tries.delete(key);
+		},
+		wrong: async () => {
+			if (mine.count < MOST || mine.kept) return;
+			mine.kept = true;
+			mine.until = Date.now() + WINDOW_MS;
+			try {
+				await env.CRM_COPY?.put(key, "1", { expirationTtl: WINDOW_MS / 1e3 });
+			} catch (error) {
+				console.error("refusal not kept", error);
+			}
+		}
+	};
+}
+// server/push.ts
+/**
+* Phone notifications with Web Crypto only: VAPID (RFC 8292) and aes128gcm encryption (RFC 8291).
+* Subscriptions are kept by the Apps Script.
+*/
+const encoder = new TextEncoder();
+const text = (s) => encoder.encode(s);
+const encode$1 = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const decode = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+const join = (...parts) => {
+	const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
+	let at = 0;
+	for (const p of parts) {
+		out.set(p, at);
+		at += p.length;
+	}
+	return out;
+};
+async function authorization(env, endpoint, siteUrl) {
+	const pub = decode(env.VAPID_PUBLIC_KEY);
+	const key = await crypto.subtle.importKey("jwk", {
+		kty: "EC",
+		crv: "P-256",
+		d: env.VAPID_PRIVATE_KEY,
+		x: encode$1(pub.slice(1, 33)),
+		y: encode$1(pub.slice(33, 65)),
+		ext: true
+	}, {
+		name: "ECDSA",
+		namedCurve: "P-256"
+	}, false, ["sign"]);
+	const claims = {
+		aud: new URL(endpoint).origin,
+		exp: Math.floor(Date.now() / 1e3) + 43200,
+		sub: siteUrl
+	};
+	const body = `${encode$1(text("{\"typ\":\"JWT\",\"alg\":\"ES256\"}"))}.${encode$1(text(JSON.stringify(claims)))}`;
+	const signature = await crypto.subtle.sign({
+		name: "ECDSA",
+		hash: "SHA-256"
+	}, key, text(body));
+	return `vapid t=${body}.${encode$1(signature)}, k=${env.VAPID_PUBLIC_KEY}`;
+}
+const hkdf = async (salt, secret, info, bytes) => new Uint8Array(await crypto.subtle.deriveBits({
+	name: "HKDF",
+	hash: "SHA-256",
+	salt,
+	info
+}, await crypto.subtle.importKey("raw", secret, "HKDF", false, ["deriveBits"]), bytes * 8));
+async function encrypt(subscription, message) {
+	const theirKey = decode(subscription.keys.p256dh);
+	const ours = await crypto.subtle.generateKey({
+		name: "ECDH",
+		namedCurve: "P-256"
+	}, true, ["deriveBits"]);
+	const ourKey = new Uint8Array(await crypto.subtle.exportKey("raw", ours.publicKey));
+	const peer = await crypto.subtle.importKey("raw", theirKey, {
+		name: "ECDH",
+		namedCurve: "P-256"
+	}, false, []);
+	const shared = new Uint8Array(await crypto.subtle.deriveBits({
+		name: "ECDH",
+		public: peer
+	}, ours.privateKey, 256));
+	const secret = await hkdf(decode(subscription.keys.auth), shared, join(text("WebPush: info\0"), theirKey, ourKey), 32);
+	const salt = crypto.getRandomValues(/* @__PURE__ */ new Uint8Array(16));
+	const contentKey = await hkdf(salt, secret, text("Content-Encoding: aes128gcm\0"), 16);
+	const nonce = await hkdf(salt, secret, text("Content-Encoding: nonce\0"), 12);
+	const aes = await crypto.subtle.importKey("raw", contentKey, "AES-GCM", false, ["encrypt"]);
+	const cipher = new Uint8Array(await crypto.subtle.encrypt({
+		name: "AES-GCM",
+		iv: nonce
+	}, aes, join(text(message), new Uint8Array([2]))));
+	const header = /* @__PURE__ */ new Uint8Array(21);
+	header.set(salt, 0);
+	new DataView(header.buffer).setUint32(16, 4096);
+	header[20] = ourKey.length;
+	return join(header, ourKey, cipher);
+}
+/** Sends to every device and forgets the ones that no longer exist. Never throws. Returns how many were reached. */
+async function notify(env, siteUrl, devices, message) {
+	if (!env.VAPID_PUBLIC_KEY || !env.VAPID_PRIVATE_KEY) return 0;
+	const payload = JSON.stringify(message);
+	return (await Promise.all(devices.map(async (device) => {
+		try {
+			const { status } = await fetch(device.endpoint, {
+				method: "POST",
+				headers: {
+					Authorization: await authorization(env, device.endpoint, siteUrl),
+					"Content-Encoding": "aes128gcm",
+					"Content-Type": "application/octet-stream",
+					TTL: "86400",
+					Urgency: "high"
+				},
+				body: await encrypt(device, payload)
+			});
+			if (status === 404 || status === 410) await sheet(env, "pushUnsubscribe", { endpoint: device.endpoint });
+			return status >= 200 && status < 300;
+		} catch {
+			return false;
+		}
+	}))).filter(Boolean).length;
+}
+// server/traffic.ts
+const DAY = /^\d{4}-\d\d-\d\d$/;
+const encode = (data) => btoa(String.fromCharCode(...typeof data === "string" ? new TextEncoder().encode(data) : new Uint8Array(data))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const hasTraffic = (env) => !!(env.GA4_PROPERTY_ID && env.GA4_SERVICE_ACCOUNT);
+let token = null;
+async function accessToken(account) {
+	if (token && token.for === account.client_email && token.until > Date.now()) return token.value;
+	const der = Uint8Array.from(atob(account.private_key.replace(/-----[^-]+-----|\s/g, "")), (c) => c.charCodeAt(0));
+	const key = await crypto.subtle.importKey("pkcs8", der, {
+		name: "RSASSA-PKCS1-v1_5",
+		hash: "SHA-256"
+	}, false, ["sign"]);
+	const now = Math.floor(Date.now() / 1e3);
+	const claims = {
+		iss: account.client_email,
+		scope: "https://www.googleapis.com/auth/analytics.readonly",
+		aud: "https://oauth2.googleapis.com/token",
+		iat: now,
+		exp: now + 3600
+	};
+	const unsigned = `${encode("{\"alg\":\"RS256\",\"typ\":\"JWT\"}")}.${encode(JSON.stringify(claims))}`;
+	const signature = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, new TextEncoder().encode(unsigned));
+	const reply = await (await fetch("https://oauth2.googleapis.com/token", {
+		method: "POST",
+		headers: { "Content-Type": "application/x-www-form-urlencoded" },
+		body: new URLSearchParams({
+			grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
+			assertion: `${unsigned}.${encode(signature)}`
+		}).toString(),
+		signal: AbortSignal.timeout(15e3)
+	})).json();
+	if (!reply.access_token) throw new Error("traffic-key");
+	token = {
+		value: reply.access_token,
+		for: account.client_email,
+		until: Date.now() + ((reply.expires_in ?? 3600) - 120) * 1e3
+	};
+	return token.value;
+}
+async function handleTraffic(env, body) {
+	if (!hasTraffic(env)) return json(200, {
+		ok: false,
+		error: "not-configured"
+	});
+	const from = String(body.from ?? "");
+	const to = String(body.to ?? "");
+	if (!DAY.test(from) || !DAY.test(to) || from > to) return json(400, {
+		ok: false,
+		error: "invalid"
+	});
+	try {
+		const report = (dimension, metric, limit) => ({
+			dateRanges: [{
+				startDate: from,
+				endDate: to
+			}],
+			dimensions: [{ name: dimension }],
+			metrics: [{ name: metric }],
+			orderBys: [{
+				metric: { metricName: metric },
+				desc: true
+			}],
+			limit: String(limit)
+		});
+		let account;
+		try {
+			account = JSON.parse(env.GA4_SERVICE_ACCOUNT);
+		} catch {
+			throw new Error("traffic-key");
+		}
+		const response = await fetch(`https://analyticsdata.googleapis.com/v1beta/properties/${encodeURIComponent(env.GA4_PROPERTY_ID)}:batchRunReports`, {
+			method: "POST",
+			headers: {
+				Authorization: `Bearer ${await accessToken(account)}`,
+				"Content-Type": "application/json"
+			},
+			body: JSON.stringify({ requests: [
+				report(from === to ? "dateHour" : "date", "sessions", 5e3),
+				report("sessionDefaultChannelGroup", "sessions", 20),
+				report("unifiedPagePathScreen", "screenPageViews", 8)
+			] }),
+			signal: AbortSignal.timeout(2e4)
+		});
+		if (response.status === 403) throw new Error("traffic-forbidden");
+		if (!response.ok) {
+			console.error("analytics", response.status, (await response.text()).slice(0, 500));
+			throw new Error("traffic-failed");
+		}
+		const { reports } = await response.json();
+		const [visits, channels, pages] = reports.map((r) => (r.rows ?? []).map((row) => [row.dimensionValues[0].value, Number(row.metricValues[0].value)]));
+		return json(200, {
+			ok: true,
+			visits,
+			channels,
+			pages
+		});
+	} catch (error) {
+		const code = error instanceof Error && error.message.startsWith("traffic-") ? error.message : "traffic-failed";
+		return json(200, {
+			ok: false,
+			error: code
+		});
+	}
+}
+// server/crm.ts
+/** What the dashboard may ask of the sheet. `submitLead` and `syncSchema` are not on the list on purpose. */
+const FORWARDED = [
+	"changes",
+	"timeline",
+	"mutate",
+	"importRows",
+	"pushSubscribe",
+	"pushUnsubscribe"
+];
+const MAX_BODY = 5e6;
+/** Reads the whole list. Prepares the tabs of a new sheet, or after the config's columns changed. */
+async function readSheet(env, config) {
+	const schema = toSheetSchema(config);
+	const state = await sheet(env, "bootstrap");
+	if (!(state.ok && state.schemaHash !== schema.hash) && state.error !== "schema-missing" && state.error !== "schema-mismatch") return state;
+	const synced = await sheet(env, "syncSchema", { schema });
+	return synced.ok ? sheet(env, "bootstrap") : synced;
+}
+const eachText = (list, change) => Array.isArray(list) ? list.map((t) => ({
+	...t,
+	...t?.text !== void 0 && { text: change(String(t.text)) },
+	...t?.customer !== void 0 && { customer: change(String(t.customer)) }
+})) : list;
+const safeTasks = (ops) => eachText(ops, (text) => markText(text.trim()));
+const plainTasks = (reply) => ({
+	...reply,
+	...reply.tasks !== void 0 && { tasks: eachText(reply.tasks, unmarkText) }
+});
+let preparing = false;
+/** From the sign-in screen, before anyone signed in: gets the copy ready while the password is typed. Tells nothing about what is in it. */
+async function prepare(env, config) {
+	if (!env.CRM_COPY || preparing) return;
+	preparing = true;
+	try {
+		if (await readCopy(env.CRM_COPY, toSheetSchema(config).hash) !== null) return;
+		const state = await sheet(env, "bootstrap");
+		const ready = state.error === "schema-missing" || state.ok && !state.schemaHash ? await readSheet(env, config) : state;
+		if (ready.schemaHash === toSheetSchema(config).hash) await keepCopy(env.CRM_COPY, ready, JSON.stringify(ready));
+	} finally {
+		preparing = false;
+	}
+}
+/** `waitUntil` lets work go on after the reply was sent. */
+async function handleCrm(request, env, config, waitUntil) {
+	if (request.method !== "POST") return json(405, {
+		ok: false,
+		error: "method"
+	}, { Allow: "POST" });
+	const origin = request.headers.get("origin");
+	if (origin && origin !== new URL(request.url).origin) return json(403, {
+		ok: false,
+		error: "forbidden"
+	});
+	if (!Object.keys(users(env)).length) return json(503, {
+		ok: false,
+		error: "not-configured"
+	});
+	const raw = await request.text();
+	if (raw.length > MAX_BODY) return json(413, {
+		ok: false,
+		error: "too-large"
+	});
+	let body;
+	try {
+		body = JSON.parse(raw);
+	} catch {
+		return json(400, {
+			ok: false,
+			error: "bad-json"
+		});
+	}
+	const { slug, siteUrl, name } = config.brand;
+	const action = String(body.action ?? "");
+	if (action === "login") {
+		const attempt = await startTry(request, env);
+		if (attempt.refused) return json(429, {
+			ok: false,
+			error: "too-many-tries"
+		});
+		const user = await checkPassword(env, String(body.password ?? "").slice(0, 200));
+		if (user !== null) {
+			attempt.right();
+			return json(200, { ok: true }, { "Set-Cookie": await sessionCookie(env, slug, user) });
+		}
+		await attempt.wrong();
+		await new Promise((done) => setTimeout(done, 1500));
+		return json(401, {
+			ok: false,
+			error: "wrong-password"
+		});
+	}
+	if (action === "prepare") {
+		waitUntil(prepare(env, config));
+		return json(200, { ok: true });
+	}
+	if (action === "logout") return json(200, { ok: true }, { "Set-Cookie": await sessionCookie(env, slug, null) });
+	const user = await signedInUser(request, env, slug);
+	if (user === null) return json(401, {
+		ok: false,
+		error: "login"
+	});
+	/** The list with what this user's dashboard needs to know. Joined as text, because the list can be long. */
+	const withUser = (list) => jsonText(200, `${JSON.stringify({
+		user,
+		pushKey: env.VAPID_PUBLIC_KEY ?? "",
+		traffic: hasTraffic(env)
+	}).slice(0, -1)},${list.slice(1)}`);
+	if (action === "copy") {
+		const copy = await readCopy(env.CRM_COPY, toSheetSchema(config).hash);
+		return copy === null ? json(200, {
+			ok: false,
+			error: "no-copy"
+		}) : withUser(copy);
+	}
+	if (action === "bootstrap") {
+		const state = await readSheet(env, config);
+		const text = JSON.stringify(state);
+		waitUntil(keepCopy(env.CRM_COPY, state, text));
+		return withUser(text);
+	}
+	if (action === "traffic") return handleTraffic(env, body);
+	if (action === "pushTest") {
+		const { subscriptions } = await sheet(env, "pushList");
+		const sent = await notify(env, siteUrl, (subscriptions ?? []).filter((s) => s.endpoint === body.endpoint), {
+			title: name,
+			body: "ככה תיראה התראה על ליד חדש"
+		});
+		return json(200, {
+			ok: true,
+			sent
+		});
+	}
+	if (!FORWARDED.includes(action) && !(action === "tasks" && config.tasks)) return json(400, {
+		ok: false,
+		error: "unknown-action"
+	});
+	const asked = {
+		...body,
+		actor: user || config.brand.userName
+	};
+	if (action === "tasks") return json(200, plainTasks(await sheet(env, action, {
+		...asked,
+		ops: safeTasks(body.ops)
+	})));
+	const reply = await sheet(env, action, asked);
+	if (action === "mutate" && Array.isArray(body.ops) && body.ops.some((op) => op?.type === "delete")) await dropCopy(env.CRM_COPY);
+	return json(200, reply);
+}
+// clients/batkol/site-function.ts
+/**
+* /api/crm on Batkol's existing site (Next.js on Vercel; src/app/api/crm/route.ts there calls it), with the settings that the site
+* already has. The form and the CRM share one deployment of the script.
+*/
+/** The limit on wrong passwords knows people by Cloudflare's header. This site is on Vercel, whose own header a visitor can't set. */
+function withAddress(request) {
+	const headers = new Headers(request.headers);
+	headers.set("cf-connecting-ip", request.headers.get("x-real-ip") ?? "");
+	return new Request(request, { headers });
+}
+const onRequest = ({ request, env, waitUntil }) => handleCrm(withAddress(request), {
+	...env,
+	SHEET_TOKEN: env.SHEET_WEBHOOK_TOKEN,
+	SHEET_URL: env.SHEET_WEBHOOK_URL
+}, dashboard_config_default, waitUntil);
+export { onRequest };

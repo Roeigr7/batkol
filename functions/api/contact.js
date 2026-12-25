@@ -10,6 +10,7 @@ export async function onRequest({ request, env, waitUntil }) {
     : new Response(null, { status: 303, headers: { Location: ok ? '/thanks/' : '/#contact' } });
   if (request.method !== 'POST') return json(405, { ok: false }, { Allow: 'POST' });
 
+  if (Number(request.headers.get('content-length') || 0) > 200000) return reply(413, false, { error: 'too-large' });
   const b = await readBody(request);
   if (b.company) return reply(200, true); // honeypot: pretend success
   const f = { name: clip(b.name, 120), phone: clip(b.phone, 40), email: clip(b.email, 160), message: clip(b.message, 4000) };
