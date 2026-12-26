@@ -79,6 +79,11 @@ const nextConfig: NextConfig = {
             value: 'nosniff',
           },
           {
+            // Only this site may show its pages inside a frame
+            key: 'X-Frame-Options',
+            value: 'SAMEORIGIN',
+          },
+          {
             key: 'Referrer-Policy',
             value: 'origin-when-cross-origin',
           },
