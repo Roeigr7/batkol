@@ -278,10 +278,7 @@ var dashboard_config_default = defineConfig({
 			}
 		}
 	},
-	defaultView: {
-		desktop: "table",
-		mobile: "cards"
-	},
+	defaultView: "table",
 	leads: {
 		sheetTab: "פניות",
 		labels: {
