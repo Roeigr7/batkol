@@ -1,6 +1,7 @@
 // Contact form -> lead sheet + email (Cloudflare Pages Function; Vercel twin: api/contact.js).
 // Env: SHEET_WEBHOOK_URL, SHEET_WEBHOOK_TOKEN. Fallback via Resend: RESEND_API_KEY, CONTACT_TO, CONTACT_FROM.
 import { WA, clip, esc, readBody, json, sheet } from '../_shared/lib.js';
+import { tooManyForms } from '../_shared/limit.js'; // made by the dashboard's publish.sh
 import { notify } from '../_shared/push.js';
 
 export async function onRequest({ request, env, waitUntil }) {
@@ -15,6 +16,8 @@ export async function onRequest({ request, env, waitUntil }) {
   if (b.company) return reply(200, true); // honeypot: pretend success
   const f = { name: clip(b.name, 120), phone: clip(b.phone, 40), email: clip(b.email, 160), message: clip(b.message, 4000) };
   if (!f.name || !/^[\d\s+()\-]{7,}$/.test(f.phone)) return reply(400, false, { error: 'invalid' });
+  // Vercel's own header: a visitor can't set it. The page still sends a refused form through its Web3Forms fallback.
+  if (await tooManyForms(request.headers.get('x-real-ip'), env)) return reply(429, false, { error: 'too-many', wa: WA });
   f.page = clip(String(request.headers.get('referer') || '').replace(/^https?:\/\/[^/]+/, '') || '/', 200);
 
   if (env.SHEET_WEBHOOK_URL) {
