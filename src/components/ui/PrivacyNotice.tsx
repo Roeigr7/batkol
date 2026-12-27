@@ -42,7 +42,7 @@ export function PrivacyNotice() {
             <p>הם נשמרים אצל ספקי המחשוב שמפעילים עבורנו את האתר ואת רשימת הפניות.</p>
             <p>
               אפשר לבקש לעיין בפרטים, לתקן או למחוק אותם:{' '}
-              <a href={`tel:${COMPANY.phoneInternational}`} className={link}><bdi dir="ltr">{COMPANY.phone}</bdi></a>,{' '}
+              <a href={`tel:${COMPANY.phoneInternational}`} className={link}><bdi dir="ltr" className="whitespace-nowrap">{COMPANY.phone}</bdi></a>,{' '}
               <a href={`mailto:${COMPANY.email}`} className={link}><bdi dir="ltr">{COMPANY.email}</bdi></a>
             </p>
             <p><a href="/privacy" className={link}>מדיניות הפרטיות המלאה</a></p>
