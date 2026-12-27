@@ -15,6 +15,7 @@ import { CustomersSlider } from '@/components/sections/CustomersSlider';
 import { ReviewsSlider } from '@/components/sections/ReviewsSlider';
 import { FaqSection } from '@/components/sections/FaqSection';
 import { MotionToggle } from '@/components/ui/MotionToggle';
+import { PrivacyNotice } from '@/components/ui/PrivacyNotice';
 import { COMPANY, SERVICE_CARDS } from '@/lib/constants';
 import { carouselA11y, useAutoplay } from '@/lib/motion';
 import { useTheme } from '@/context/ThemeContext';
@@ -934,6 +935,8 @@ export default function Home() {
                     </div>
                   )}
                   
+                  <PrivacyNotice />
+
                   <button
                     type="submit"
                     disabled={formStatus === 'loading'}
