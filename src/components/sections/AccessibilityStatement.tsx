@@ -51,7 +51,8 @@ export function AccessibilityStatement() {
             body: (
               <ul className={list}>
                 <li>כתובת: {COMPANY.address.full}. שעות פעילות: {COMPANY.hours.days}, <bdi dir="ltr" className="whitespace-nowrap">{COMPANY.hours.time}</bdi>.</li>
-                <li>לפרטים על הכניסה, החניה והשירותים במקום, התקשרו אלינו לפני ההגעה: {phone}</li>
+                <li>חניית נכים: יש, בחניון של המקום, במרחק של כ-10 מטרים.</li>
+                <li>לפרטים על הכניסה והשירותים במקום, התקשרו אלינו לפני ההגעה: {phone}</li>
               </ul>
             ),
           },
