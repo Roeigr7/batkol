@@ -20,11 +20,6 @@ const LIMITS = [
   'האתר נבדק בכלי בדיקה אוטומטי ובבדיקה ידנית של מקלדת, ניגודיות והגדלה. הוא עדיין לא נבדק עם קורא מסך על ידי משתמש.',
 ];
 
-/** A fact only the business can give. The page must not go live while one of these is left. */
-const Todo = ({ children }: { children: ReactNode }) => (
-  <strong className="bg-yellow-200 px-1 text-black">[להשלים: {children}]</strong>
-);
-
 export function AccessibilityStatement() {
   return (
     <ContentPage
@@ -56,9 +51,7 @@ export function AccessibilityStatement() {
             body: (
               <ul className={list}>
                 <li>כתובת: {COMPANY.address.full}. שעות פעילות: {COMPANY.hours.days}, <bdi dir="ltr" className="whitespace-nowrap">{COMPANY.hours.time}</bdi>.</li>
-                <li>כניסה: <Todo>מדרגות או רמפה בכניסה, והאם אפשר לקבל עזרה בדלת</Todo></li>
-                <li>חניה: <Todo>חניית נכים ליד העסק</Todo></li>
-                <li>שירותים: <Todo>שירותי נכים במקום</Todo></li>
+                <li>לפרטים על הכניסה, החניה והשירותים במקום, התקשרו אלינו לפני ההגעה: {phone}</li>
               </ul>
             ),
           },
