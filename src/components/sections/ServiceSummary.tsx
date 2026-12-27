@@ -14,8 +14,8 @@ export function ServiceSummary({ summary, title, isDark }: Props) {
       aria-labelledby="summary-title"
       className={`mb-10 rounded-2xl border-2 border-[#d97e00] p-6 shadow-sm sm:p-8 ${isDark ? 'bg-[#252525]' : 'bg-white'}`}
     >
-      <h2 id="summary-title" className={`mb-3 text-lg font-bold ${isDark ? 'text-[#f5b24a]' : 'text-[#a35f00]'}`}>בקצרה</h2>
-      <ul className={`list-disc space-y-1.5 ps-6 text-lg leading-relaxed marker:text-[#d97e00] ${isDark ? 'text-white/90' : 'text-[#1a1a1a]'}`}>
+      <h2 id="summary-title" className={`mb-3 text-lg font-bold ${isDark ? 'text-[#f5b24a]' : 'text-[#8a4f00]'}`}>בקצרה</h2>
+      <ul className={`list-disc space-y-1.5 ps-6 text-lg leading-relaxed marker:text-accent ${isDark ? 'text-white/90' : 'text-[#1a1a1a]'}`}>
         {summary.points.map((p) => (
           <li key={p}>{p}</li>
         ))}
@@ -32,7 +32,7 @@ export function ServiceSummary({ summary, title, isDark }: Props) {
         </a>
         <a
           href={`tel:${COMPANY.phoneInternational}`}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#d97e00] to-[#bf1a22] px-8 py-3 text-base font-bold text-white transition-all hover:shadow-lg"
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#b35f00] to-[#bf1a22] px-8 py-3 text-base font-bold text-white transition-all hover:shadow-lg"
         >
           התקשרו: <span dir="ltr">{COMPANY.phone}</span>
         </a>

@@ -35,7 +35,7 @@ export function CategoryView({ page, brands, others }: Props) {
               <div className="space-y-10">
                 {brands.map((b) => (
                   <div key={b.brand}>
-                    <h3 className={`mb-4 text-lg font-bold ${isDark ? 'text-[#f5b24a]' : 'text-[#a35f00]'}`}>{b.brand}</h3>
+                    <h3 className={`mb-4 text-lg font-bold ${isDark ? 'text-[#f5b24a]' : 'text-[#8a4f00]'}`}>{b.brand}</h3>
                     <ul className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
                       {b.products.map((name, i) => (
                         <li key={i} className={`rounded-xl border p-4 text-[15px] font-semibold leading-relaxed ${isDark ? 'bg-[#252525] border-white/10 text-white' : 'bg-white border-gray-100 text-[#1a1a1a]'}`}>
@@ -57,7 +57,7 @@ export function CategoryView({ page, brands, others }: Props) {
               <ul className="flex flex-wrap gap-x-6 gap-y-3">
                 {others.map((o) => (
                   <li key={o.slug}>
-                    <Link href={`/products/amplification/${o.slug}`} className={`inline-block py-1 font-semibold underline underline-offset-4 ${isDark ? 'text-[#f5b24a]' : 'text-[#a35f00]'}`}>
+                    <Link href={`/products/amplification/${o.slug}`} className={`inline-block py-1 font-semibold underline underline-offset-4 ${isDark ? 'text-[#f5b24a]' : 'text-[#8a4f00]'}`}>
                       {o.title}
                     </Link>
                   </li>

@@ -8,6 +8,7 @@ import 'swiper/css/navigation';
 import 'swiper/css/effect-fade';
 import { siteMetadata, siteSchema } from "@/lib/seo";
 import { ThemeProvider, themeInitScript } from "@/context/ThemeContext";
+import { motionInitScript } from "@/lib/motion-init";
 
 const heebo = Heebo({
   variable: "--font-heebo",
@@ -37,8 +38,9 @@ export default function RootLayout({
   return (
     <html lang="he" dir="rtl" suppressHydrationWarning>
       <head>
-        {/* Apply the saved theme before first paint */}
+        {/* Apply the saved theme and animation choice before first paint */}
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <script dangerouslySetInnerHTML={{ __html: motionInitScript }} />
         {/* Structured data: business, website and services in one graph */}
         <script
           type="application/ld+json"
@@ -46,6 +48,7 @@ export default function RootLayout({
         />
       </head>
       <body className={`${heebo.variable} font-sans antialiased`} suppressHydrationWarning>
+        <a href="#main-content" className="skip-to-content">דלג לתוכן</a>
         <ThemeProvider>
           {children}
         </ThemeProvider>

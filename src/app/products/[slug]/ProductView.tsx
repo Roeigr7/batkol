@@ -1,18 +1,13 @@
 "use client";
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import Image from "next/image";
 import Link from "next/link";
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { WhatsAppButton } from '@/components/layout/WhatsAppButton';
-import dynamic from 'next/dynamic';
 
-// Loaded after hydration: the widget is not needed for the first paint and is large
-const AccessibilityButton = dynamic(
-  () => import('@/components/layout/AccessibilityButton').then((m) => m.AccessibilityButton),
-  { ssr: false }
-);
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
 import { COMPANY } from '@/lib/constants';
 import type { CatalogItem } from '@/lib/catalog';
@@ -92,6 +87,13 @@ export function ProductView({ product, serviceContent }: { product: CatalogItem;
   // Flatten categories from groups for easy lookup
   const allCategoriesFromGroups: readonly Category[] = categoryGroups.flatMap(group => group.categories);
 
+  // Opening a category from the grid removes the pressed button, so the focus moves to the new heading
+  const categoryHeadingRef = useRef<HTMLHeadingElement>(null);
+  const openCategory = (categoryName: string) => {
+    flushSync(() => setActiveCategory(categoryName));
+    categoryHeadingRef.current?.focus({ preventScroll: true });
+  };
+
   const toggleCategory = (categoryName: string) => {
     setActiveCategory(activeCategory === categoryName ? null : categoryName);
   };
@@ -100,7 +102,7 @@ export function ProductView({ product, serviceContent }: { product: CatalogItem;
     <div className="min-h-screen bg-white">
       <Header />
 
-      <main className="pt-20">
+      <main id="main-content" tabIndex={-1} className="pt-20">
         {/* Hero Section with Background Image */}
         <section className="relative py-16 sm:py-20 overflow-hidden">
           {/* Background Image */}
@@ -122,18 +124,18 @@ export function ProductView({ product, serviceContent }: { product: CatalogItem;
             <nav className="mb-6" aria-label="נתיב ניווט">
               <ol className="flex items-center gap-2 text-base">
                 <li>
-                  <Link href="/" className={`${isLightTheme ? 'text-gray-500 hover:text-gray-700' : 'text-white/70 hover:text-white'} transition-colors`}>
+                  <Link href="/" className={`${isLightTheme ? 'text-gray-700 hover:text-gray-900' : 'text-white/70 hover:text-white'} transition-colors`}>
                     דף הבית
                   </Link>
                 </li>
-                <li className={isLightTheme ? 'text-gray-400' : 'text-white/40'}>/</li>
+                <li className={isLightTheme ? 'text-gray-400' : 'text-white/40'} aria-hidden="true">/</li>
                 <li>
-                  <Link href="/products" className={`${isLightTheme ? 'text-gray-500 hover:text-gray-700' : 'text-white/70 hover:text-white'} transition-colors`}>
+                  <Link href="/products" className={`${isLightTheme ? 'text-gray-700 hover:text-gray-900' : 'text-white/70 hover:text-white'} transition-colors`}>
                     מוצרים
                   </Link>
                 </li>
-                <li className={isLightTheme ? 'text-gray-400' : 'text-white/40'}>/</li>
-                <li className="text-[#d97e00] font-semibold">{product.title}</li>
+                <li className={isLightTheme ? 'text-gray-400' : 'text-white/40'} aria-hidden="true">/</li>
+                <li className="text-accent-badge font-semibold" aria-current="page">{product.title}</li>
               </ol>
             </nav>
 
@@ -142,7 +144,7 @@ export function ProductView({ product, serviceContent }: { product: CatalogItem;
               <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl bg-gradient-to-br from-[#d97e00] to-[#bf1a22] flex items-center justify-center shadow-xl">
                   <Image 
                     src={product.src} 
-                    alt={product.alt} 
+                    alt="" 
                   width={36} 
                   height={36} 
                   className="brightness-0 invert" 
@@ -152,7 +154,7 @@ export function ProductView({ product, serviceContent }: { product: CatalogItem;
                 <h1 className={`text-2xl sm:text-3xl lg:text-4xl font-bold ${isLightTheme ? 'text-[#1a1a1a]' : 'text-white'} mb-1`}>
                   {serviceContent?.heading ?? product.title}
                 </h1>
-                <p className={`text-base sm:text-lg ${isLightTheme ? 'text-gray-600' : 'text-white/80'}`}>
+                <p className={`text-base sm:text-lg ${isLightTheme ? 'text-gray-700' : 'text-white/80'}`}>
                   {product.subtitle}
                 </p>
               </div>
@@ -161,7 +163,7 @@ export function ProductView({ product, serviceContent }: { product: CatalogItem;
         </section>
 
         {/* Products Section */}
-        <section className={`py-12 relative overflow-hidden ${!isDark ? 'bg-gradient-to-br from-[#f5f2f0] via-[#efe9e6] to-[#e8e2de]' : 'bg-gradient-to-br from-[#1a1a1a] via-[#151515] to-[#111111]'}`}>
+        <section className={`on-light py-12 relative overflow-hidden ${!isDark ? 'bg-gradient-to-br from-[#f5f2f0] via-[#efe9e6] to-[#e8e2de]' : 'bg-gradient-to-br from-[#1a1a1a] via-[#151515] to-[#111111]'}`}>
           {/* Decorative Elements */}
           <div className="absolute inset-0 pointer-events-none">
             {/* Large top-right orange glow */}
@@ -231,7 +233,7 @@ export function ProductView({ product, serviceContent }: { product: CatalogItem;
                           <div key={groupIndex}>
                             {/* Group Title - Non-clickable */}
                             <div className={`px-5 py-3 border-b ${!isDark ? 'bg-gradient-to-r from-[#d97e00]/10 to-[#d97e00]/5 border-gray-100' : 'bg-gradient-to-r from-[#d97e00]/20 to-[#d97e00]/10 border-white/10'}`}>
-                              <h3 className="text-sm font-bold text-[#d97e00]">
+                              <h3 className="text-sm font-bold text-accent">
                                 {group.groupTitle}
                               </h3>
                             </div>
@@ -243,7 +245,8 @@ export function ProductView({ product, serviceContent }: { product: CatalogItem;
                                 <button
                                   key={index}
                                   onClick={() => toggleCategory(category.name)}
-                                  className={`w-full text-right px-5 py-3 flex items-center justify-between transition-all border-b last:border-b-0 cursor-pointer ${
+                                  aria-pressed={activeCategory === category.name}
+                                  className={`focus-inset w-full text-right px-5 py-3 flex items-center justify-between transition-all border-b last:border-b-0 cursor-pointer ${
                                     !isDark ? 'border-gray-50' : 'border-white/5'
                                   } ${
                                     activeCategory === category.name
@@ -253,7 +256,7 @@ export function ProductView({ product, serviceContent }: { product: CatalogItem;
                                 >
                                   <span className={`text-[14px] font-medium ${
                                     activeCategory === category.name 
-                                      ? 'text-[#d97e00]' 
+                                      ? 'text-accent' 
                                       : !isDark ? 'text-[#333]' : 'text-white/80'
                                   }`}>
                                     {category.name}
@@ -261,8 +264,8 @@ export function ProductView({ product, serviceContent }: { product: CatalogItem;
                                   {totalProducts > 0 && (
                                     <span className={`text-xs px-2 py-0.5 rounded-md font-semibold ${
                                       activeCategory === category.name 
-                                        ? 'bg-[#d97e00] text-white' 
-                                        : !isDark ? 'bg-gray-100 text-[#555]' : 'bg-white/10 text-white/60'
+                                        ? 'bg-[#a35f00] text-white' 
+                                        : !isDark ? 'bg-gray-100 text-[#555]' : 'bg-white/10 text-white/80'
                                     }`}>
                                       {totalProducts}
                                     </span>
@@ -285,7 +288,8 @@ export function ProductView({ product, serviceContent }: { product: CatalogItem;
                             <button
                               key={index}
                               onClick={() => toggleCategory(category.name)}
-                              className={`w-full text-right px-5 py-3.5 flex items-center justify-between transition-all border-b last:border-b-0 cursor-pointer ${
+                              aria-pressed={activeCategory === category.name}
+                                  className={`focus-inset w-full text-right px-5 py-3.5 flex items-center justify-between transition-all border-b last:border-b-0 cursor-pointer ${
                                 !isDark ? 'border-gray-50' : 'border-white/5'
                               } ${
                                 activeCategory === category.name
@@ -295,15 +299,15 @@ export function ProductView({ product, serviceContent }: { product: CatalogItem;
                             >
                               <span className={`text-[15px] font-medium ${
                                 activeCategory === category.name 
-                                  ? 'text-[#d97e00]' 
+                                  ? 'text-accent' 
                                   : !isDark ? 'text-[#333]' : 'text-white/80'
                               }`}>
                                 {category.name}
                               </span>
                               <span className={`text-sm px-2 py-1 rounded-md font-semibold ${
                                 activeCategory === category.name 
-                                  ? 'bg-[#d97e00] text-white' 
-                                  : !isDark ? 'bg-gray-100 text-[#555]' : 'bg-white/10 text-white/60'
+                                  ? 'bg-[#a35f00] text-white' 
+                                  : !isDark ? 'bg-gray-100 text-[#555]' : 'bg-white/10 text-white/80'
                               }`}>
                                 {totalProducts}
                               </span>
@@ -317,11 +321,12 @@ export function ProductView({ product, serviceContent }: { product: CatalogItem;
 
                 {/* Main Content */}
                 <div className="flex-1">
+                  <p role="status" className="sr-only">{copiedItem ? `${copiedItem} הועתק` : activeCategory ? `מוצגת הקטגוריה ${activeCategory}` : ''}</p>
                   {activeCategory ? (
                     <div>
                       {/* Category Title */}
                       <div className={`mb-8 pb-4 border-b-2 ${!isDark ? 'border-gray-100' : 'border-white/10'}`}>
-                        <h2 className={`text-2xl font-bold ${!isDark ? 'text-[#1a1a1a]' : 'text-white'}`}>
+                        <h2 ref={categoryHeadingRef} tabIndex={-1} className={`text-2xl font-bold ${!isDark ? 'text-[#1a1a1a]' : 'text-white'}`}>
                           {activeCategory}
                         </h2>
                         {(() => {
@@ -359,7 +364,7 @@ export function ProductView({ product, serviceContent }: { product: CatalogItem;
                                   {/* Brand/Subcategory Header */}
                                   <div className="flex items-center gap-4 mb-5">
                                     <div className="h-[2px] flex-grow bg-gradient-to-l from-[#d97e00]/40 to-transparent" />
-                                    <h3 className="text-lg font-bold text-[#d97e00] px-4 py-2 bg-[#d97e00]/10 rounded-lg whitespace-nowrap">
+                                    <h3 className="text-lg font-bold text-accent px-4 py-2 bg-[#d97e00]/10 rounded-lg">
                                       {subcategory.brand}
                                     </h3>
                                     <div className="h-[2px] flex-grow bg-gradient-to-r from-[#d97e00]/40 to-transparent" />
@@ -370,16 +375,21 @@ export function ProductView({ product, serviceContent }: { product: CatalogItem;
                                     {subcategory.products.map((item, index) => (
                                       <div 
                                         key={index}
-                                        onClick={() => copyToClipboard(item.name)}
                                         className={`rounded-xl p-4 hover:border-[#d97e00]/40 hover:shadow-lg transition-all group cursor-copy relative ${!isDark ? 'bg-white border border-gray-100' : 'bg-[#252525] border border-white/10'}`}
-                                        title="לחץ להעתקה"
                                       >
-                                        <h4 className={`text-[15px] font-semibold group-hover:text-[#d97e00] transition-colors leading-relaxed ${!isDark ? 'text-[#1a1a1a]' : 'text-white'}`}>
-                                          {item.name}
+                                        <h4 className={`text-[15px] font-semibold group-hover:text-accent transition-colors leading-relaxed ${!isDark ? 'text-[#1a1a1a]' : 'text-white'}`}>
+                                          <button
+                                            type="button"
+                                            onClick={() => copyToClipboard(item.name)}
+                                            title="לחץ להעתקה"
+                                            className="text-right cursor-copy after:absolute after:inset-0 after:rounded-xl"
+                                          >
+                                            {item.name}<span className="sr-only">, העתקת השם</span>
+                                          </button>
                                         </h4>
                                         {copiedItem === item.name && (
-                                          <div className="absolute top-1 left-1 bg-green-500 text-white text-xs px-2 py-1 rounded-md flex items-center gap-1 animate-fade-in">
-                                            <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                          <div className="absolute top-1 left-1 bg-green-700 text-white text-xs px-2 py-1 rounded-md flex items-center gap-1 animate-fade-in">
+                                            <svg aria-hidden="true" className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                                             </svg>
                                             הועתק!
@@ -401,21 +411,26 @@ export function ProductView({ product, serviceContent }: { product: CatalogItem;
                               {category.products.map((item, index) => (
                                 <div 
                                   key={index}
-                                  onClick={() => copyToClipboard(item.name)}
                                   className={`rounded-xl p-5 hover:border-[#d97e00]/40 hover:shadow-lg transition-all group cursor-copy relative ${!isDark ? 'bg-white border border-gray-100' : 'bg-[#252525] border border-white/10'}`}
-                                  title="לחץ להעתקה"
                                 >
-                                  <h4 className={`text-base font-bold group-hover:text-[#d97e00] transition-colors ${!isDark ? 'text-[#1a1a1a]' : 'text-white'}`}>
-                                    {item.name}
-                                  </h4>
+                                  <h3 className={`text-base font-bold group-hover:text-accent transition-colors ${!isDark ? 'text-[#1a1a1a]' : 'text-white'}`}>
+                                    <button
+                                            type="button"
+                                            onClick={() => copyToClipboard(item.name)}
+                                            title="לחץ להעתקה"
+                                            className="text-right cursor-copy after:absolute after:inset-0 after:rounded-xl"
+                                          >
+                                            {item.name}<span className="sr-only">, העתקת השם</span>
+                                          </button>
+                                  </h3>
                                   {item.type && (
                                     <span className={`text-sm mt-2 block ${!isDark ? 'text-[#666]' : 'text-white/60'}`}>
                                       {item.type}
                                     </span>
                                   )}
                                   {copiedItem === item.name && (
-                                    <div className="absolute top-1 left-1 bg-green-500 text-white text-xs px-2 py-1 rounded-md flex items-center gap-1 animate-fade-in">
-                                      <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <div className="absolute top-1 left-1 bg-green-700 text-white text-xs px-2 py-1 rounded-md flex items-center gap-1 animate-fade-in">
+                                      <svg aria-hidden="true" className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                                       </svg>
                                       הועתק!
@@ -431,7 +446,7 @@ export function ProductView({ product, serviceContent }: { product: CatalogItem;
                         return (
                           <div className="text-center py-12 px-6">
                             <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-br from-[#d97e00]/20 to-[#bf1a22]/10 flex items-center justify-center">
-                              <svg className="w-8 h-8 text-[#d97e00]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <svg aria-hidden="true" className="w-8 h-8 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
                               </svg>
                             </div>
@@ -440,7 +455,7 @@ export function ProductView({ product, serviceContent }: { product: CatalogItem;
                             </p>
                             <a 
                               href="/#contact" 
-                              className="inline-block text-base font-bold px-6 py-2 rounded-xl bg-gradient-to-r from-[#d97e00] to-[#bf1a22] text-white hover:shadow-lg transition-all"
+                              className="inline-block text-base font-bold px-6 py-2 rounded-xl bg-gradient-to-r from-[#b35f00] to-[#bf1a22] text-white hover:shadow-lg transition-all"
                             >
                               צרו קשר
                             </a>
@@ -464,17 +479,17 @@ export function ProductView({ product, serviceContent }: { product: CatalogItem;
                         <div className="space-y-8">
                           {categoryGroups.map((group, groupIndex) => (
                             <div key={groupIndex}>
-                              <h3 className="text-lg font-bold text-[#d97e00] mb-4 pb-2 border-b border-[#d97e00]/20">
+                              <h3 className="text-lg font-bold text-accent mb-4 pb-2 border-b border-[#d97e00]/20">
                                 {group.groupTitle}
                               </h3>
                               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
                                 {group.categories.map((category, index) => (
                                   <button
                                     key={index}
-                                    onClick={() => toggleCategory(category.name)}
+                                    onClick={() => openCategory(category.name)}
                                     className={`p-4 rounded-xl text-right hover:border-[#d97e00]/40 hover:shadow-lg transition-all group cursor-pointer ${!isDark ? 'bg-white border border-gray-100' : 'bg-[#252525] border border-white/10'}`}
                                   >
-                                    <p className={`text-[14px] font-semibold leading-relaxed group-hover:text-[#d97e00] transition-colors ${!isDark ? 'text-[#1a1a1a]' : 'text-white'}`}>
+                                    <p className={`text-[14px] font-semibold leading-relaxed group-hover:text-accent transition-colors ${!isDark ? 'text-[#1a1a1a]' : 'text-white'}`}>
                                       {category.name}
                                     </p>
                                   </button>
@@ -495,10 +510,10 @@ export function ProductView({ product, serviceContent }: { product: CatalogItem;
                             return (
                               <button
                                 key={index}
-                                onClick={() => toggleCategory(category.name)}
+                                onClick={() => openCategory(category.name)}
                                 className={`p-5 rounded-xl text-right hover:border-[#d97e00]/40 hover:shadow-lg transition-all group cursor-pointer ${!isDark ? 'bg-white border border-gray-100' : 'bg-[#252525] border border-white/10'}`}
                               >
-                                <p className={`text-[15px] font-semibold leading-relaxed group-hover:text-[#d97e00] transition-colors ${!isDark ? 'text-[#1a1a1a]' : 'text-white'}`}>
+                                <p className={`text-[15px] font-semibold leading-relaxed group-hover:text-accent transition-colors ${!isDark ? 'text-[#1a1a1a]' : 'text-white'}`}>
                                   {category.name}
                                 </p>
                                 <span className={`text-sm mt-2 block ${!isDark ? 'text-[#666]' : 'text-white/60'}`}>
@@ -534,11 +549,11 @@ export function ProductView({ product, serviceContent }: { product: CatalogItem;
             ) : 'contentSections' in product && Array.isArray(product.contentSections) ? (
               /* Multiple content sections with images */
               <div className="space-y-8">
-                {(product.contentSections as Array<{title?: string; subtitle?: string; text?: string; image?: string; images?: string[]; imagesTitles?: string[]; links?: Array<{text: string; type: string; url: string}>; isPromo?: boolean}>).map((section, sectionIndex) => (
+                {(product.contentSections as Array<{title?: string; subtitle?: string; text?: string; image?: string; imageAlt?: string; images?: string[]; imagesAlt?: string[]; imagesTitles?: string[]; links?: Array<{text: string; type: string; url: string}>; isPromo?: boolean}>).map((section, sectionIndex) => (
                   <div key={sectionIndex} className={`rounded-2xl overflow-hidden shadow-sm ${section.isPromo ? 'border-2 border-[#d97e00]' : ''} ${!isDark ? 'bg-white border border-gray-100' : 'bg-[#252525] border border-white/10'}`}>
                     {section.isPromo && (
-                      <div className="bg-gradient-to-r from-[#d97e00] to-[#bf1a22] text-white text-center py-2 font-bold">
-                        🎁 מבצע מיוחד
+                      <div className="bg-gradient-to-r from-[#b35f00] to-[#bf1a22] text-white text-center py-2 font-bold">
+                        <span aria-hidden="true">🎁</span> מבצע מיוחד
                       </div>
                     )}
                     {section.image && (
@@ -547,7 +562,7 @@ export function ProductView({ product, serviceContent }: { product: CatalogItem;
                           <div className="absolute inset-0 bg-gradient-to-br from-[#d97e00]/20 to-[#bf1a22]/20 rounded-2xl blur-2xl transform scale-95" />
                           <Image
                             src={section.image}
-                            alt={section.title || product.title}
+                            alt={section.imageAlt ?? section.title ?? product.title}
                             width={500}
                             height={350}
                             className="relative rounded-xl shadow-2xl w-full h-auto object-contain"
@@ -564,7 +579,7 @@ export function ProductView({ product, serviceContent }: { product: CatalogItem;
                                 <div className="absolute inset-0 bg-gradient-to-br from-[#d97e00]/10 to-[#bf1a22]/10 rounded-xl blur-xl transform scale-95" />
                                 <Image
                                   src={img}
-                                  alt={section.imagesTitles?.[imgIndex] || `${section.title || product.title} ${imgIndex + 1}`}
+                                  alt={section.imagesAlt?.[imgIndex] ?? section.imagesTitles?.[imgIndex] ?? `${section.title || product.title} ${imgIndex + 1}`}
                                   width={300}
                                   height={250}
                                   className="relative rounded-xl shadow-lg w-full h-auto object-contain bg-white"
@@ -588,7 +603,7 @@ export function ProductView({ product, serviceContent }: { product: CatalogItem;
                         </h2>
                       )}
                       {section.subtitle && (
-                        <p className={`font-semibold mb-4 ${section.isPromo ? 'text-4xl text-[#d97e00]' : isDark ? 'text-[#d97e00]' : 'text-[#a35f00]'}`}>{section.subtitle}</p>
+                        <p className={`font-semibold mb-4 ${section.isPromo ? 'text-4xl text-accent' : isDark ? 'text-accent' : 'text-[#8a4f00]'}`}>{section.subtitle}</p>
                       )}
                       {section.text && (
                         <div className="prose prose-lg max-w-none text-right">
@@ -607,15 +622,15 @@ export function ProductView({ product, serviceContent }: { product: CatalogItem;
                               href={link.url}
                               target={link.type === 'external' ? '_blank' : '_self'}
                               rel={link.type === 'external' ? 'noopener noreferrer' : undefined}
-                              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#d97e00] to-[#bf1a22] text-white font-semibold hover:shadow-lg transition-all cursor-pointer"
+                              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#b35f00] to-[#bf1a22] text-white font-semibold hover:shadow-lg transition-all cursor-pointer"
                             >
                               {link.type === 'image' && (
-                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <svg aria-hidden="true" className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                                 </svg>
                               )}
                               {link.type === 'external' && (
-                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <svg aria-hidden="true" className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                                 </svg>
                               )}
@@ -676,11 +691,11 @@ export function ProductView({ product, serviceContent }: { product: CatalogItem;
                       className={`rounded-xl p-5 hover:border-[#d97e00]/40 hover:shadow-lg transition-all group ${!isDark ? 'bg-white border border-gray-100' : 'bg-[#252525] border border-white/10'}`}
                     >
                       <div className="flex items-start gap-4">
-                        <span className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#d97e00] to-[#bf1a22] flex items-center justify-center text-sm font-bold text-white flex-shrink-0">
+                        <span className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#b35f00] to-[#bf1a22] flex items-center justify-center text-sm font-bold text-white flex-shrink-0">
                     {index + 1}
                         </span>
                         <div>
-                          <h3 className={`text-base font-bold group-hover:text-[#d97e00] transition-colors ${!isDark ? 'text-[#1a1a1a]' : 'text-white'}`}>
+                          <h3 className={`text-base font-bold group-hover:text-accent transition-colors ${!isDark ? 'text-[#1a1a1a]' : 'text-white'}`}>
                     {variant.name}
                   </h3>
                           <p className={`text-sm mt-1 ${!isDark ? 'text-[#666]' : 'text-white/60'}`}>
@@ -712,7 +727,7 @@ export function ProductView({ product, serviceContent }: { product: CatalogItem;
             {/* CTA */}
             <div className={`mt-14 py-10 px-8 rounded-2xl text-center shadow-sm ${!isDark ? 'bg-gradient-to-br from-white to-[#fafafa] border border-gray-100' : 'bg-[#252525] border border-white/10'}`}>
               <div className="w-14 h-14 mx-auto mb-5 rounded-full bg-gradient-to-br from-[#d97e00]/20 to-[#bf1a22]/10 flex items-center justify-center">
-                <svg className="w-7 h-7 text-[#d97e00]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg aria-hidden="true" className="w-7 h-7 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
                 </svg>
               </div>
@@ -725,7 +740,7 @@ export function ProductView({ product, serviceContent }: { product: CatalogItem;
               <div className="flex flex-col sm:flex-row flex-wrap gap-3 justify-center">
                 <a
                   href={`tel:${COMPANY.phoneInternational}`}
-                  className="inline-flex items-center justify-center gap-2 text-base font-bold px-8 py-3 rounded-xl bg-gradient-to-r from-[#d97e00] to-[#bf1a22] text-white hover:shadow-lg transition-all"
+                  className="inline-flex items-center justify-center gap-2 text-base font-bold px-8 py-3 rounded-xl bg-gradient-to-r from-[#b35f00] to-[#bf1a22] text-white hover:shadow-lg transition-all"
                 >
                   התקשרו: <span dir="ltr">{COMPANY.phone}</span>
                 </a>
@@ -751,7 +766,7 @@ export function ProductView({ product, serviceContent }: { product: CatalogItem;
             <p className="mt-8 text-center">
               <Link
                 href="/products"
-                className={`font-semibold underline-offset-4 hover:underline ${!isDark ? 'text-[#b35f00]' : 'text-[#f5b24a]'}`}
+                className={`font-semibold underline-offset-4 hover:underline ${!isDark ? 'text-[#8a4f00]' : 'text-[#f5b24a]'}`}
               >
                 לכל המוצרים והמערכות
               </Link>
@@ -762,7 +777,6 @@ export function ProductView({ product, serviceContent }: { product: CatalogItem;
 
       <Footer />
       <ThemeToggle />
-      <AccessibilityButton />
       <WhatsAppButton />
     </div>
   );
