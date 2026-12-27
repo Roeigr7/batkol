@@ -139,6 +139,8 @@ export function Footer() {
             © {currentYear} {COMPANY.fullName}. כל הזכויות שמורות.
             <span aria-hidden="true"> | </span>
             <a href="/accessibility" className="inline-block py-1 underline underline-offset-4 hover:text-accent transition-colors">הצהרת נגישות</a>
+            <span aria-hidden="true"> | </span>
+            <a href="/privacy" className="inline-block py-1 underline underline-offset-4 hover:text-accent transition-colors">מדיניות פרטיות</a>
           </p>
           <div className="flex gap-4">
             {/* WhatsApp */}

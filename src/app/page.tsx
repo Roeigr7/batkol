@@ -934,6 +934,22 @@ export default function Home() {
                     </div>
                   )}
                   
+                  <details className="group text-sm text-neutral-600 theme-form-label">
+                    <summary className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded underline underline-offset-4 list-none [&::-webkit-details-marker]:hidden">
+                      הפרטים לחזרה אליכם בלבד
+                      <svg aria-hidden="true" className="h-4 w-4 shrink-0 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                      </svg>
+                    </summary>
+                    <p className="mt-1 leading-relaxed">
+                      הפרטים נשמרים אצל {COMPANY.fullName} ומשמשים רק לטיפול בפנייה שלכם. אין חובה חוקית למסור אותם, אבל בלי שם, טלפון והודעה לא נוכל לטפל בפנייה.
+                      הם נשמרים אצל ספקי המחשוב שמפעילים עבורנו את האתר ואת רשימת הפניות. אפשר לבקש לעיין בפרטים, לתקן או למחוק אותם:{' '}
+                      <a href={`tel:${COMPANY.phoneInternational}`} className="underline underline-offset-4"><bdi dir="ltr">{COMPANY.phone}</bdi></a>,{' '}
+                      <a href={`mailto:${COMPANY.email}`} className="underline underline-offset-4"><bdi dir="ltr">{COMPANY.email}</bdi></a>.{' '}
+                      <a href="/privacy" className="underline underline-offset-4">מדיניות הפרטיות המלאה</a>
+                    </p>
+                  </details>
+
                   <button
                     type="submit"
                     disabled={formStatus === 'loading'}
