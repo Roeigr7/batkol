@@ -8,6 +8,7 @@ import { MOTION_KEY } from './motion-init';
 /**
  * One switch for everything on the site that moves by itself.
  * It is the `motion-off` class on <html>, remembered in localStorage and set before first paint by motionInitScript.
+ * The switch itself is only on the accessibility page (Roei's decision): no pause button beside the motion.
  * Every endless animation or autoplay added later must respect it (CSS: `html.motion-off`, carousels: useAutoplay).
  */
 const EVENT = 'motionchange';
@@ -31,7 +32,7 @@ export function setMotionOff(off: boolean) {
 }
 
 const REDUCED = '(prefers-reduced-motion: reduce)';
-const useReducedMotion = () =>
+export const useReducedMotion = () =>
   useSyncExternalStore(
     (onChange) => {
       const query = window.matchMedia(REDUCED);
@@ -72,3 +73,16 @@ export const carouselA11y = (label: string): A11yOptions => ({
   slideLabelMessage: '{{index}} מתוך {{slidesLength}}',
   paginationBulletMessage: 'מעבר לפריט {{index}}',
 });
+
+/**
+ * Binds a carousel to the dots in its own section. While the page streams in, a second copy of the section can exist for a moment,
+ * and Swiper's own selector lookup could then pick the wrong one and leave the visible dots empty. Pass as onBeforeInit.
+ */
+export const ownDots = (selector: string) => (swiper: SwiperType) => {
+  const dots = swiper.el.closest('section')?.querySelector<HTMLElement>(selector);
+  if (!dots) return;
+  // originalParams too: Swiper copies them back over params when no breakpoint applies (phones)
+  for (const { pagination } of [swiper.params, swiper.originalParams]) {
+    if (typeof pagination === 'object') pagination.el = dots;
+  }
+};

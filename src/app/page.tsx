@@ -14,10 +14,9 @@ import { ThemeToggle } from '@/components/layout/ThemeToggle';
 import { CustomersSlider } from '@/components/sections/CustomersSlider';
 import { ReviewsSlider } from '@/components/sections/ReviewsSlider';
 import { FaqSection } from '@/components/sections/FaqSection';
-import { MotionToggle } from '@/components/ui/MotionToggle';
 import { PrivacyNotice } from '@/components/ui/PrivacyNotice';
 import { COMPANY, SERVICE_CARDS } from '@/lib/constants';
-import { carouselA11y, useAutoplay } from '@/lib/motion';
+import { carouselA11y, useAutoplay, ownDots } from '@/lib/motion';
 import { useTheme } from '@/context/ThemeContext';
 
 // Swiper CSS is imported globally in layout.tsx
@@ -383,6 +382,7 @@ export default function Home() {
               spaceBetween={12}
               slidesPerView={1}
               speed={800}
+              onBeforeInit={ownDots('.custom-pagination')}
               pagination={{
                 clickable: true,
                 el: '.custom-pagination',
@@ -496,7 +496,6 @@ export default function Home() {
           {/* Custom Pagination */}
           <div className="flex items-center justify-center gap-4 mt-4 sm:mt-6">
             <div className="custom-pagination !w-auto flex justify-center gap-2"></div>
-            <MotionToggle />
           </div>
         </div>
 

@@ -7,7 +7,7 @@ import { A11y, Autoplay, Pagination } from 'swiper/modules';
 import type { Swiper as SwiperType } from 'swiper';
 import { useTheme } from '@/context/ThemeContext';
 import { CUSTOMERS } from '@/lib/constants';
-import { carouselA11y, useAutoplay } from '@/lib/motion';
+import { carouselA11y, useAutoplay, ownDots } from '@/lib/motion';
 
 // Swiper CSS is imported globally in layout.tsx
 
@@ -135,6 +135,7 @@ export function CustomersSlider() {
               modules={[A11y, Autoplay, Pagination]}
               a11y={carouselA11y('לוגואים של לקוחות')}
               watchSlidesProgress
+              onBeforeInit={ownDots('.customers-pagination')}
               pagination={{
                 clickable: true,
                 el: '.customers-pagination',
