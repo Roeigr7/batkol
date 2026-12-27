@@ -6,7 +6,7 @@ import { A11y, Autoplay, Pagination } from 'swiper/modules';
 import type { Swiper as SwiperType } from 'swiper';
 import { useTheme } from '@/context/ThemeContext';
 import { COMPANY, REVIEWS } from '@/lib/constants';
-import { carouselA11y, useAutoplay } from '@/lib/motion';
+import { carouselA11y, useAutoplay, ownDots } from '@/lib/motion';
 
 function Stars({ value, className = 'w-4 h-4' }: { value: number; className?: string }) {
   return (
@@ -75,6 +75,7 @@ export function ReviewsSlider() {
               modules={[A11y, Autoplay, Pagination]}
               a11y={carouselA11y('ביקורות של לקוחות')}
               watchSlidesProgress
+              onBeforeInit={ownDots('.reviews-pagination')}
               pagination={{
                 clickable: true,
                 el: '.reviews-pagination',

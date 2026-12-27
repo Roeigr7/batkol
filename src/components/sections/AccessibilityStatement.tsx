@@ -2,12 +2,13 @@
 
 import type { ReactNode } from 'react';
 import { ContentPage } from '@/components/layout/ContentPage';
+import { MotionToggle } from '@/components/ui/MotionToggle';
 import { COMPANY } from '@/lib/constants';
 
 const DONE = [
   'אפשר להגיע לכל קישור, כפתור ושדה עם המקלדת, ומסגרת ברורה מראה איפה נמצאים.',
   'בתחילת כל עמוד יש קישור "דלג לתוכן".',
-  'הקרוסלות נעצרות כשעומדים עליהן, ויש כפתור שעוצר את כל התנועה באתר וזוכר את הבחירה.',
+  'הכפתור "השהה אנימציה" בראש העמוד הזה עוצר את כל התנועה באתר וזוכר את הבחירה. הקרוסלות נעצרות גם כשעומדים עליהן.',
   'מי שביקש במכשיר שלו להפחית תנועה רואה אתר ללא תנועה אוטומטית.',
   'צבעי הטקסט והכפתורים הותאמו לניגודיות של 4.5:1 לפחות, ו-3:1 בטקסט גדול.',
   'העמודים בנויים מכותרות, רשימות ואזורים מסומנים, ולתמונות יש תיאור לקוראי מסך.',
@@ -83,6 +84,7 @@ export function AccessibilityStatement() {
         ];
         return (
           <div className="space-y-8">
+            <MotionToggle isDark={isDark} />
             {sections.map((s) => (
               <section key={s.title} className={`rounded-2xl p-6 sm:p-8 shadow-sm border text-lg leading-relaxed ${isDark ? 'bg-[#252525] border-white/10 text-white/80' : 'bg-white border-gray-100 text-[#333]'}`}>
                 <h2 className={`text-2xl font-bold mb-4 ${isDark ? 'text-white' : 'text-[#1a1a1a]'}`}>{s.title}</h2>
