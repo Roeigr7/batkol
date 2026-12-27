@@ -4,29 +4,26 @@ import { useRef, useEffect, useState } from 'react';
 import Image from "next/image";
 import Link from 'next/link';
 import { Swiper, SwiperSlide } from 'swiper/react';
-import { Autoplay, Pagination, Navigation, EffectFade } from 'swiper/modules';
+import { A11y, Autoplay, Pagination } from 'swiper/modules';
 import type { Swiper as SwiperType } from 'swiper';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { WhatsAppButton } from '@/components/layout/WhatsAppButton';
-import dynamic from 'next/dynamic';
 
-// Loaded after hydration: the widget is not needed for the first paint and is large
-const AccessibilityButton = dynamic(
-  () => import('@/components/layout/AccessibilityButton').then((m) => m.AccessibilityButton),
-  { ssr: false }
-);
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
 import { CustomersSlider } from '@/components/sections/CustomersSlider';
 import { ReviewsSlider } from '@/components/sections/ReviewsSlider';
 import { FaqSection } from '@/components/sections/FaqSection';
+import { MotionToggle } from '@/components/ui/MotionToggle';
 import { COMPANY, SERVICE_CARDS } from '@/lib/constants';
+import { carouselA11y, useAutoplay } from '@/lib/motion';
 import { useTheme } from '@/context/ThemeContext';
 
 // Swiper CSS is imported globally in layout.tsx
 
 export default function Home() {
   const servicesSwiperRef = useRef<SwiperType | null>(null);
+  const servicesAutoplay = useAutoplay(servicesSwiperRef);
   const { theme } = useTheme();
   const isLight = theme === 'light';
 
@@ -38,20 +35,38 @@ export default function Home() {
     message: ''
   });
   const [formStatus, setFormStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
-  const [formError, setFormError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<{ name?: string; phone?: string; email?: string; message?: string }>({});
+  const formStatusRef = useRef<HTMLDivElement>(null);
+
+  // The form is replaced or disabled while sending, so move the focus to the result
+  useEffect(() => {
+    if (formStatus === 'success' || formStatus === 'error') formStatusRef.current?.focus();
+  }, [formStatus]);
 
   // Handle form input changes
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
+    setFieldErrors(prev => ({ ...prev, [name]: undefined }));
   };
 
   // Handle form submission: saved to the leads dashboard (sheet + email).
   // Web3Forms is the fallback, so a lead is never lost if the sheet is not connected or fails.
   const handleFormSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const form = e.currentTarget;
+    const errors: typeof fieldErrors = {};
+    if (!formData.name.trim()) errors.name = 'נא למלא שם מלא';
+    if (!formData.phone.trim()) errors.phone = 'נא למלא מספר טלפון';
+    if (!(form.elements.namedItem('email') as HTMLInputElement).checkValidity()) errors.email = 'כתובת הדוא״ל לא תקינה. דוגמה: name@example.com';
+    if (!formData.message.trim()) errors.message = 'נא לכתוב הודעה';
+    setFieldErrors(errors);
+    const firstError = Object.keys(errors)[0];
+    if (firstError) {
+      (form.elements.namedItem(firstError) as HTMLElement).focus();
+      return;
+    }
     setFormStatus('loading');
-    setFormError('');
 
     try {
       const saved = await fetch('/api/contact/', {
@@ -81,18 +96,14 @@ export default function Home() {
         const data = await response.json();
 
         if (!data.success) {
-          throw new Error(data.message || 'שגיאה בשליחת ההודעה');
+          throw new Error(data.message);
         }
       }
 
       setFormStatus('success');
       setFormData({ name: '', phone: '', email: '', message: '' });
-      
-      // Reset to idle after 5 seconds
-      setTimeout(() => setFormStatus('idle'), 5000);
-    } catch (error) {
+    } catch {
       setFormStatus('error');
-      setFormError(error instanceof Error ? error.message : 'שגיאה בשליחת ההודעה. נסה שוב או התקשר אלינו.');
     }
   };
 
@@ -104,7 +115,7 @@ export default function Home() {
       setTimeout(() => {
         const element = document.querySelector(hash);
         if (element) {
-          element.scrollIntoView({ behavior: 'smooth' });
+          element.scrollIntoView();
         }
       }, 300);
     }
@@ -112,14 +123,6 @@ export default function Home() {
 
   return (
     <div className="min-h-screen theme-page-bg">
-      {/* Skip to Content Link - Important for keyboard accessibility & SEO */}
-      <a 
-        href="#main-content" 
-        className="skip-to-content"
-        tabIndex={0}
-      >
-        דלג לתוכן הראשי
-      </a>
       
       <Header />
 
@@ -139,7 +142,7 @@ export default function Home() {
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] rounded-full blur-[150px] opacity-[0.08]" style={{background: 'radial-gradient(circle, #d97e00, #bf1a22, transparent 70%)'}}></div>
           
           {/* Decorative curved lines */}
-          <svg className="absolute inset-0 w-full h-full opacity-[0.04]" preserveAspectRatio="none">
+          <svg aria-hidden="true" className="absolute inset-0 w-full h-full opacity-[0.04]" preserveAspectRatio="none">
             <path d="M0 500 Q500 400 1000 500 T2000 450" stroke="url(#lineGradient2)" strokeWidth="1" fill="none"/>
             <defs>
               <linearGradient id="lineGradient2" x1="0%" y1="0%" x2="100%" y2="0%">
@@ -172,7 +175,7 @@ export default function Home() {
             <div className="text-center lg:text-right lg:mt-16 order-2 lg:order-1">
               
               {/* Badge */}
-              <div className="inline-flex items-center gap-3 px-5 py-2.5 rounded-full text-sm font-semibold mb-8 backdrop-blur-sm" style={{background: 'linear-gradient(135deg, rgba(217, 126, 0, 0.15), rgba(191, 26, 34, 0.15))', border: '1px solid rgba(217, 126, 0, 0.4)', color: '#d97e00', boxShadow: '0 0 20px rgba(217, 126, 0, 0.15)'}}>
+              <div className="inline-flex items-center gap-3 px-5 py-2.5 rounded-full text-sm font-semibold mb-8 backdrop-blur-sm" style={{background: 'linear-gradient(135deg, rgba(217, 126, 0, 0.15), rgba(191, 26, 34, 0.15))', border: '1px solid rgba(217, 126, 0, 0.4)', color: isLight ? '#754200' : '#d97e00', boxShadow: '0 0 20px rgba(217, 126, 0, 0.15)'}}>
                 <span className="relative flex h-2.5 w-2.5">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75" style={{background: '#d97e00'}}></span>
                   <span className="relative inline-flex rounded-full h-2.5 w-2.5" style={{background: '#d97e00'}}></span>
@@ -184,7 +187,7 @@ export default function Home() {
               <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-white theme-hero-text leading-[1.1] mb-6">
                 פתרונות מתקדמים
                 <br />
-                <span className="bg-clip-text text-transparent" style={{backgroundImage: 'linear-gradient(135deg, #d97e00 0%, #e8a030 50%, #bf1a22 100%)'}}>במערכות מתח נמוך</span>
+                <span className="bg-clip-text text-transparent" style={{backgroundImage: 'linear-gradient(135deg, var(--accent-lg) 0%, var(--accent-lg-2) 50%, var(--accent-red) 100%)'}}>במערכות מתח נמוך</span>
               </h1>
               
               {/* Description */}
@@ -198,10 +201,10 @@ export default function Home() {
                 <a 
                   href="#contact" 
                   className="group inline-flex items-center justify-center gap-3 text-white text-base font-semibold px-8 py-4 rounded-xl transition-all duration-300 hover:scale-[1.02]"
-                  style={{background: 'linear-gradient(135deg, #d97e00 0%, #bf1a22 100%)', boxShadow: '0 4px 25px rgba(217, 126, 0, 0.35), 0 0 0 1px rgba(255,255,255,0.1) inset'}}
+                  style={{background: 'linear-gradient(135deg, #b35f00 0%, #bf1a22 100%)', boxShadow: '0 4px 25px rgba(217, 126, 0, 0.35), 0 0 0 1px rgba(255,255,255,0.1) inset'}}
                 >
                   קבל הצעת מחיר חינם
-                  <svg className="w-5 h-5 rotate-180 transition-transform group-hover:-translate-x-1" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                  <svg aria-hidden="true" className="w-5 h-5 rotate-180 transition-transform group-hover:-translate-x-1" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
                   </svg>
                 </a>
@@ -214,27 +217,27 @@ export default function Home() {
                   }`}
                   style={{background: isLight ? 'rgba(255,255,255,0.5)' : 'rgba(255,255,255,0.03)'}}
                 >
-                  <svg className="w-5 h-5 text-[#d97e00]" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                  <svg aria-hidden="true" className="w-5 h-5 text-accent" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
                   </svg>
-                  {COMPANY.phone}
+                  <bdi dir="ltr">{COMPANY.phone}</bdi>
                 </a>
               </div>
 
               {/* Stats */}
               <div className="flex items-center gap-6 sm:gap-10 justify-center lg:justify-start mb-[64px]">
                 <div className="text-center lg:text-right">
-                  <div className="text-3xl sm:text-4xl font-bold bg-clip-text text-transparent" style={{backgroundImage: 'linear-gradient(135deg, #d97e00, #e8a030)'}}>40+</div>
+                  <div className="text-3xl sm:text-4xl font-bold bg-clip-text text-transparent" style={{backgroundImage: 'linear-gradient(135deg, var(--accent-lg), var(--accent-lg-2))'}}>40+</div>
                   <div className={`text-sm mt-1 ${isLight ? 'text-neutral-600' : 'text-neutral-400'}`}>שנות ניסיון</div>
                 </div>
                 <div className="w-px h-12 sm:h-14" style={{background: 'linear-gradient(to bottom, transparent 0%, rgba(191,26,34,0.6) 50%, transparent 100%)'}}></div>
                 <div className="text-center lg:text-right">
-                  <div className="text-3xl sm:text-4xl font-bold bg-clip-text text-transparent" style={{backgroundImage: 'linear-gradient(135deg, #d97e00, #e8a030)'}}>1000+</div>
+                  <div className="text-3xl sm:text-4xl font-bold bg-clip-text text-transparent" style={{backgroundImage: 'linear-gradient(135deg, var(--accent-lg), var(--accent-lg-2))'}}>1000+</div>
                   <div className={`text-sm mt-1 ${isLight ? 'text-neutral-600' : 'text-neutral-400'}`}>פרויקטים</div>
                 </div>
                 <div className="hidden md:block w-px h-12 sm:h-14" style={{background: 'linear-gradient(to bottom, transparent 0%, rgba(191,26,34,0.6) 50%, transparent 100%)'}}></div>
                 <div className="hidden md:block text-center lg:text-right">
-                  <div className="text-3xl sm:text-4xl font-bold bg-clip-text text-transparent" style={{backgroundImage: 'linear-gradient(135deg, #d97e00, #e8a030)'}}>100%</div>
+                  <div className="text-3xl sm:text-4xl font-bold bg-clip-text text-transparent" style={{backgroundImage: 'linear-gradient(135deg, var(--accent-lg), var(--accent-lg-2))'}}>100%</div>
                   <div className={`text-sm mt-1 ${isLight ? 'text-neutral-600' : 'text-neutral-400'}`}>מקצועיות</div>
                 </div>
               </div>
@@ -250,7 +253,7 @@ export default function Home() {
                 className="w-full max-w-[275px] md:max-w-[415px] h-auto"
                 priority
               />
-              <p className="text-sm tracking-[0.2em] font-medium mt-4 text-center bg-clip-text text-transparent" style={{backgroundImage: 'linear-gradient(90deg, #d97e00, #e8a030, #bf1a22)'}}>
+              <p className="text-sm tracking-[0.2em] font-medium mt-4 text-center bg-clip-text text-transparent" style={{backgroundImage: isLight ? 'linear-gradient(90deg, #8a4f00, #8a4f00, #bf1a22)' : 'linear-gradient(90deg, #d97e00, #e8a030, #e8601c)'}}>
                 בת-קול מערכות מתח נמוך
               </p>
             </div>
@@ -261,7 +264,7 @@ export default function Home() {
         <div className="absolute bottom-8 left-0 right-0 flex justify-center">
           <a href="#solutions" className="flex flex-col items-center gap-2 animate-bounce-subtle cursor-pointer hover:opacity-80 transition-opacity">
             <span className={`text-xs ${isLight ? 'text-neutral-600' : 'text-neutral-400'}`}>גלול למטה</span>
-            <svg className="w-5 h-5 text-[#d97e00]" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+            <svg aria-hidden="true" className="w-5 h-5 text-accent" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
             </svg>
           </a>
@@ -309,10 +312,10 @@ export default function Home() {
           <div className="absolute bottom-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-[#bf1a22]/20 to-transparent"></div>
           
           {/* Beautiful geometric shapes */}
-          <svg className="absolute top-10 right-16 w-32 h-32 opacity-[0.06]" viewBox="0 0 100 100">
+          <svg aria-hidden="true" className="absolute top-10 right-16 w-32 h-32 opacity-[0.06]" viewBox="0 0 100 100">
             <polygon points="50,5 95,27.5 95,72.5 50,95 5,72.5 5,27.5" fill="none" stroke="#d97e00" strokeWidth="1"/>
           </svg>
-          <svg className="absolute bottom-16 left-12 w-24 h-24 opacity-[0.05]" viewBox="0 0 100 100">
+          <svg aria-hidden="true" className="absolute bottom-16 left-12 w-24 h-24 opacity-[0.05]" viewBox="0 0 100 100">
             <polygon points="50,5 95,27.5 95,72.5 50,95 5,72.5 5,27.5" fill="none" stroke="#bf1a22" strokeWidth="1"/>
           </svg>
           
@@ -323,11 +326,11 @@ export default function Home() {
           <div className="absolute bottom-28 left-[15%] w-6 h-6 rounded-full border border-[#d97e00]/[0.06]"></div>
           
           {/* Curved lines */}
-          <svg className="absolute top-1/4 left-0 w-40 h-40 opacity-[0.04]" viewBox="0 0 100 100">
+          <svg aria-hidden="true" className="absolute top-1/4 left-0 w-40 h-40 opacity-[0.04]" viewBox="0 0 100 100">
             <path d="M0,50 Q50,0 100,50" fill="none" stroke="#d97e00" strokeWidth="1"/>
             <path d="M0,60 Q50,10 100,60" fill="none" stroke="#d97e00" strokeWidth="0.5"/>
           </svg>
-          <svg className="absolute bottom-1/4 right-0 w-40 h-40 opacity-[0.04]" viewBox="0 0 100 100">
+          <svg aria-hidden="true" className="absolute bottom-1/4 right-0 w-40 h-40 opacity-[0.04]" viewBox="0 0 100 100">
             <path d="M0,50 Q50,100 100,50" fill="none" stroke="#bf1a22" strokeWidth="1"/>
             <path d="M0,40 Q50,90 100,40" fill="none" stroke="#bf1a22" strokeWidth="0.5"/>
           </svg>
@@ -346,7 +349,7 @@ export default function Home() {
         {/* Section Header */}
         <div className="relative w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-8">
           <div className="text-center mb-8 sm:mb-12 md:mb-16">
-            <span className="inline-block px-3 sm:px-4 py-1 sm:py-1.5 rounded-full text-xs sm:text-sm font-semibold mb-3 sm:mb-4 bg-gradient-to-r from-[#d97e00]/10 to-[#bf1a22]/10 border border-[#d97e00]/25 text-[#d97e00]">הפתרונות שלנו</span>
+            <span className="inline-block px-3 sm:px-4 py-1 sm:py-1.5 rounded-full text-xs sm:text-sm font-semibold mb-3 sm:mb-4 bg-gradient-to-r from-[#d97e00]/10 to-[#bf1a22]/10 border border-[#d97e00]/25 text-accent-badge">הפתרונות שלנו</span>
             <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-neutral-800 theme-section-title mt-2 sm:mt-3 mb-3 sm:mb-4">מומחים במערכות מתח נמוך</h2>
             <p className="text-base sm:text-lg text-neutral-600 theme-section-subtitle max-w-2xl mx-auto px-2 sm:px-0">תכנון, התקנה ותחזוקה של מערכות מתח נמוך, אבטחה וגילוי אש לעסקים, מוסדות ובתים בבאר שבע והדרום</p>
           </div>
@@ -354,17 +357,17 @@ export default function Home() {
 
         {/* Swiper Container with Arrows */}
         <div className="relative z-10 w-full max-w-[90rem] mx-auto px-4 md:px-6">
-          <div className="flex items-center justify-center gap-2 sm:gap-4 md:gap-6 lg:gap-8">
+          <div className="flex items-center justify-center gap-2 sm:gap-4 md:gap-6 lg:gap-8" {...servicesAutoplay}>
             {/* Navigation Arrow - Right */}
             <button 
               type="button"
               onClick={() => {
                 servicesSwiperRef.current?.slideNext();
               }}
-              className="theme-nav-button relative z-20 flex-shrink-0 hidden md:flex md:w-12 md:h-12 rounded-full border border-neutral-300 hover:border-[#d97e00] bg-white/90 hover:bg-white shadow-md items-center justify-center text-neutral-600 hover:text-[#d97e00] transition-all cursor-pointer"
-              aria-label="הבא"
+              className="theme-nav-button relative z-20 flex-shrink-0 hidden md:flex md:w-12 md:h-12 rounded-full border border-neutral-300 hover:border-[#d97e00] bg-white/90 hover:bg-white shadow-md items-center justify-center text-neutral-600 hover:text-accent transition-all cursor-pointer"
+              aria-label="המערכות הבאות"
             >
-              <svg className="w-3 h-3 sm:w-4 sm:h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg aria-hidden="true" className="w-3 h-3 sm:w-4 sm:h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
               </svg>
             </button>
@@ -373,7 +376,9 @@ export default function Home() {
             <div className="flex-1 min-w-0 md:max-w-[70vw] overflow-hidden">
               <Swiper
               onSwiper={(swiper) => { servicesSwiperRef.current = swiper; }}
-              modules={[Autoplay, Pagination, Navigation, EffectFade]}
+              modules={[A11y, Autoplay, Pagination]}
+              a11y={carouselA11y('המערכות שלנו')}
+              watchSlidesProgress
               spaceBetween={12}
               slidesPerView={1}
               speed={800}
@@ -386,9 +391,8 @@ export default function Home() {
               autoplay={{
                 delay: 6000,
                 disableOnInteraction: false,
-                pauseOnMouseEnter: true,
               }}
-              loop={true}
+              rewind
               breakpoints={{
                 480: {
                   slidesPerView: 1,
@@ -453,7 +457,7 @@ export default function Home() {
                         <div className="w-full h-full rounded-xl flex items-center justify-center bg-neutral-900">
                           <Image 
                             src={icon.src} 
-                            alt={icon.alt} 
+                            alt="" 
                             width={28} 
                             height={28} 
                             className="w-5 h-5 sm:w-6 sm:h-6 md:w-7 md:h-7" 
@@ -465,7 +469,7 @@ export default function Home() {
                     {/* Content */}
                     <div className="absolute bottom-0 right-0 left-0 p-3 sm:p-4 md:p-6 z-20">
                       <h3 className="text-lg sm:text-xl md:text-2xl font-bold text-white mb-1.5 sm:mb-2 md:mb-3 drop-shadow-lg">{icon.title}</h3>
-                      <p className="text-neutral-200 text-sm sm:text-base leading-relaxed drop-shadow-md line-clamp-3 sm:line-clamp-none">{icon.description}</p>
+                      <p className="text-neutral-200 text-sm sm:text-base leading-relaxed drop-shadow-md line-clamp-5 sm:line-clamp-none">{icon.description}</p>
                     </div>
                   </Link>
                 </SwiperSlide>
@@ -479,17 +483,20 @@ export default function Home() {
               onClick={() => {
                 servicesSwiperRef.current?.slidePrev();
               }}
-              className="theme-nav-button relative z-20 flex-shrink-0 hidden md:flex md:w-12 md:h-12 rounded-full border border-neutral-300 hover:border-[#d97e00] bg-white/90 hover:bg-white shadow-md items-center justify-center text-neutral-600 hover:text-[#d97e00] transition-all cursor-pointer"
-              aria-label="הקודם"
+              className="theme-nav-button relative z-20 flex-shrink-0 hidden md:flex md:w-12 md:h-12 rounded-full border border-neutral-300 hover:border-[#d97e00] bg-white/90 hover:bg-white shadow-md items-center justify-center text-neutral-600 hover:text-accent transition-all cursor-pointer"
+              aria-label="המערכות הקודמות"
             >
-              <svg className="w-3 h-3 sm:w-4 sm:h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg aria-hidden="true" className="w-3 h-3 sm:w-4 sm:h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
               </svg>
             </button>
           </div>
 
           {/* Custom Pagination */}
-          <div className="custom-pagination flex justify-center gap-2 mt-6 sm:mt-8"></div>
+          <div className="flex items-center justify-center gap-4 mt-4 sm:mt-6">
+            <div className="custom-pagination !w-auto flex justify-center gap-2"></div>
+            <MotionToggle />
+          </div>
         </div>
 
         {/* Custom Swiper Styles */}
@@ -497,7 +504,7 @@ export default function Home() {
           .swiper-pagination-bullet-custom {
             width: 10px;
             height: 10px;
-            background: #a3a3a3;
+            background: #737373;
             opacity: 1;
             border-radius: 50%;
             transition: all 0.3s ease;
@@ -555,19 +562,19 @@ export default function Home() {
         
         {/* Geometric shapes */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <svg className="absolute top-12 left-12 w-32 h-32 opacity-[0.06]" viewBox="0 0 100 100">
+          <svg aria-hidden="true" className="absolute top-12 left-12 w-32 h-32 opacity-[0.06]" viewBox="0 0 100 100">
             <polygon points="50,5 95,27.5 95,72.5 50,95 5,72.5 5,27.5" fill="none" stroke="#d97e00" strokeWidth="1"/>
           </svg>
-          <svg className="absolute bottom-16 right-16 w-28 h-28 opacity-[0.05]" viewBox="0 0 100 100">
+          <svg aria-hidden="true" className="absolute bottom-16 right-16 w-28 h-28 opacity-[0.05]" viewBox="0 0 100 100">
             <polygon points="50,5 95,27.5 95,72.5 50,95 5,72.5 5,27.5" fill="none" stroke="#bf1a22" strokeWidth="1"/>
           </svg>
           
           {/* Curved lines */}
-          <svg className="absolute top-1/4 right-0 w-40 h-40 opacity-[0.05]" viewBox="0 0 100 100">
+          <svg aria-hidden="true" className="absolute top-1/4 right-0 w-40 h-40 opacity-[0.05]" viewBox="0 0 100 100">
             <path d="M0,50 Q50,0 100,50" fill="none" stroke="#d97e00" strokeWidth="1"/>
             <path d="M0,60 Q50,10 100,60" fill="none" stroke="#d97e00" strokeWidth="0.5"/>
           </svg>
-          <svg className="absolute bottom-1/4 left-0 w-40 h-40 opacity-[0.05]" viewBox="0 0 100 100">
+          <svg aria-hidden="true" className="absolute bottom-1/4 left-0 w-40 h-40 opacity-[0.05]" viewBox="0 0 100 100">
             <path d="M0,50 Q50,100 100,50" fill="none" stroke="#bf1a22" strokeWidth="1"/>
             <path d="M0,40 Q50,90 100,40" fill="none" stroke="#bf1a22" strokeWidth="0.5"/>
           </svg>
@@ -591,7 +598,7 @@ export default function Home() {
         {/* Section Header */}
         <div className="relative w-full max-w-7xl mx-auto px-6 sm:px-8 mb-12">
           <div className="text-center">
-            <span className="inline-block px-4 py-1.5 rounded-full text-sm font-semibold mb-4" style={{background: 'linear-gradient(135deg, rgba(217, 126, 0, 0.2), rgba(191, 26, 34, 0.2))', border: '1px solid rgba(217, 126, 0, 0.3)', color: '#d97e00'}}>אודות החברה</span>
+            <span className="inline-block px-4 py-1.5 rounded-full text-sm font-semibold mb-4" style={{background: 'linear-gradient(135deg, rgba(217, 126, 0, 0.2), rgba(191, 26, 34, 0.2))', border: '1px solid rgba(217, 126, 0, 0.3)', color: 'var(--accent-badge)'}}>אודות החברה</span>
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white theme-about-title mt-3 mb-4">בת-קול בע״מ</h2>
           </div>
         </div>
@@ -605,16 +612,16 @@ export default function Home() {
                 אנו מתמחים בתכנון, התקנה ותחזוקה של מערכות אבטחה, כריזה והגברה, וגילוי וכיבוי אש.
               </p>
               <p className="text-lg text-neutral-400 theme-about-text-light mb-4">
-                הצוות המקצועי שלנו כולל טכנאים מוסמכים ומנוסים המתמחים ב<Link href="/products/security-cameras" className="underline underline-offset-4 decoration-[#d97e00]/60 hover:text-[#d97e00] transition-colors">התקנת מצלמות אבטחה בבאר שבע</Link>{', '}
-                <Link href="/products/burglar-alarm" className="underline underline-offset-4 decoration-[#d97e00]/60 hover:text-[#d97e00] transition-colors">מערכות אזעקה</Link> ו<Link href="/products/intercom" className="underline underline-offset-4 decoration-[#d97e00]/60 hover:text-[#d97e00] transition-colors">אינטרקום ובקרת כניסה</Link> למגזר העסקי, התעשייתי והפרטי.
+                הצוות המקצועי שלנו כולל טכנאים מוסמכים ומנוסים המתמחים ב<Link href="/products/security-cameras" className="underline underline-offset-4 decoration-[#d97e00]/60 hover:text-accent transition-colors">התקנת מצלמות אבטחה בבאר שבע</Link>{', '}
+                <Link href="/products/burglar-alarm" className="underline underline-offset-4 decoration-[#d97e00]/60 hover:text-accent transition-colors">מערכות אזעקה</Link> ו<Link href="/products/intercom" className="underline underline-offset-4 decoration-[#d97e00]/60 hover:text-accent transition-colors">אינטרקום ובקרת כניסה</Link> למגזר העסקי, התעשייתי והפרטי.
               </p>
               <p className="text-lg text-neutral-400 theme-about-text-light mb-4">
-                אנו מספקים פתרונות מקיפים ל<Link href="/products/pa-equipment" className="underline underline-offset-4 decoration-[#d97e00]/60 hover:text-[#d97e00] transition-colors">מערכות כריזה</Link> ול<Link href="/products/amplification" className="underline underline-offset-4 decoration-[#d97e00]/60 hover:text-[#d97e00] transition-colors">מערכות הגברה</Link> לבתי ספר, מפעלים, בתי כנסת ואולמות אירועים, 
-                כולל <Link href="/products/bell-clocks" className="underline underline-offset-4 decoration-[#d97e00]/60 hover:text-[#d97e00] transition-colors">שעוני צלצולים</Link> ממוחשבים ומערכות כריזת חירום משולבות.
+                אנו מספקים פתרונות מקיפים ל<Link href="/products/pa-equipment" className="underline underline-offset-4 decoration-[#d97e00]/60 hover:text-accent transition-colors">מערכות כריזה</Link> ול<Link href="/products/amplification" className="underline underline-offset-4 decoration-[#d97e00]/60 hover:text-accent transition-colors">מערכות הגברה</Link> לבתי ספר, מפעלים, בתי כנסת ואולמות אירועים, 
+                כולל <Link href="/products/bell-clocks" className="underline underline-offset-4 decoration-[#d97e00]/60 hover:text-accent transition-colors">שעוני צלצולים</Link> ממוחשבים ומערכות כריזת חירום משולבות.
               </p>
               <p className="text-lg text-neutral-400 theme-about-text-light mb-4">
-                מוסמכים על ידי מכון התקנים הישראלי לבדיקות ותחזוקה של <Link href="/products/fire-detection" className="underline underline-offset-4 decoration-[#d97e00]/60 hover:text-[#d97e00] transition-colors">מערכות גילוי וכיבוי אש</Link>{', '}
-                <Link href="/products/integrated-pa" className="underline underline-offset-4 decoration-[#d97e00]/60 hover:text-[#d97e00] transition-colors">מערכות כריזה משולבות</Link> ו<Link href="/products/smoke-release" className="underline underline-offset-4 decoration-[#d97e00]/60 hover:text-[#d97e00] transition-colors">מערכות שחרור עשן</Link> בהתאם לתקנות הבטיחות.
+                מוסמכים על ידי מכון התקנים הישראלי לבדיקות ותחזוקה של <Link href="/products/fire-detection" className="underline underline-offset-4 decoration-[#d97e00]/60 hover:text-accent transition-colors">מערכות גילוי וכיבוי אש</Link>{', '}
+                <Link href="/products/integrated-pa" className="underline underline-offset-4 decoration-[#d97e00]/60 hover:text-accent transition-colors">מערכות כריזה משולבות</Link> ו<Link href="/products/smoke-release" className="underline underline-offset-4 decoration-[#d97e00]/60 hover:text-accent transition-colors">מערכות שחרור עשן</Link> בהתאם לתקנות הבטיחות.
               </p>
               <p className="text-lg text-neutral-400 theme-about-text-light">
                 אנו מציעים שירותי תחזוקה שנתיים מקיפים, ואחריות מלאה על כל עבודה. 
@@ -629,7 +636,7 @@ export default function Home() {
                 <ul className="space-y-4 mb-6">
                   <li className="flex items-center gap-3">
                     <div className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0" style={{background: 'linear-gradient(135deg, rgba(217, 126, 0, 0.2), rgba(191, 26, 34, 0.2))'}}>
-                      <svg className="w-4 h-4 text-[#d97e00]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <svg aria-hidden="true" className="w-4 h-4 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                     </svg>
                     </div>
@@ -637,7 +644,7 @@ export default function Home() {
                   </li>
                   <li className="flex items-center gap-3">
                     <div className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0" style={{background: 'linear-gradient(135deg, rgba(217, 126, 0, 0.2), rgba(191, 26, 34, 0.2))'}}>
-                      <svg className="w-4 h-4 text-[#d97e00]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <svg aria-hidden="true" className="w-4 h-4 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                     </svg>
                     </div>
@@ -645,7 +652,7 @@ export default function Home() {
                   </li>
                   <li className="flex items-center gap-3">
                     <div className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0" style={{background: 'linear-gradient(135deg, rgba(217, 126, 0, 0.2), rgba(191, 26, 34, 0.2))'}}>
-                      <svg className="w-4 h-4 text-[#d97e00]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <svg aria-hidden="true" className="w-4 h-4 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                     </svg>
                     </div>
@@ -653,7 +660,7 @@ export default function Home() {
                   </li>
                   <li className="flex items-center gap-3">
                     <div className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0" style={{background: 'linear-gradient(135deg, rgba(217, 126, 0, 0.2), rgba(191, 26, 34, 0.2))'}}>
-                      <svg className="w-4 h-4 text-[#d97e00]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <svg aria-hidden="true" className="w-4 h-4 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                     </svg>
                     </div>
@@ -664,20 +671,20 @@ export default function Home() {
                 {/* Stats Grid - Inside Card */}
                 <div className="grid grid-cols-2 gap-4 pt-6 border-t border-white/10">
                   <div className="text-center">
-                    <div className="text-3xl font-bold bg-clip-text text-transparent mb-1" style={{backgroundImage: 'linear-gradient(to right, #d97e00, #bf1a22)'}}>1982</div>
+                    <div className="text-3xl font-bold bg-clip-text text-transparent mb-1" style={{backgroundImage: 'linear-gradient(to right, var(--accent-lg), var(--accent-red))'}}>1982</div>
                     <div className="text-neutral-400 theme-about-stat-label text-sm">שנת הקמה</div>
                   </div>
                   <div className="text-center">
-                    <div className="text-3xl font-bold bg-clip-text text-transparent mb-1" style={{backgroundImage: 'linear-gradient(to right, #d97e00, #bf1a22)'}}>מוסמכים</div>
+                    <div className="text-3xl font-bold bg-clip-text text-transparent mb-1" style={{backgroundImage: 'linear-gradient(to right, var(--accent-lg), var(--accent-red))'}}>מוסמכים</div>
                     <div className="text-neutral-400 theme-about-stat-label text-sm">מכון התקנים</div>
                   </div>
                 </div>
               </div>
 
               {/* CTA Button */}
-              <a href="#contact" className="group inline-flex items-center gap-3 text-white text-base font-semibold px-6 py-3 rounded-xl transition-all duration-300 hover:scale-[1.02]" style={{background: 'linear-gradient(135deg, #d97e00 0%, #bf1a22 100%)', boxShadow: '0 4px 20px rgba(217, 126, 0, 0.3)'}}>
+              <a href="#contact" className="group inline-flex items-center gap-3 text-white text-base font-semibold px-6 py-3 rounded-xl transition-all duration-300 hover:scale-[1.02]" style={{background: 'linear-gradient(135deg, #b35f00 0%, #bf1a22 100%)', boxShadow: '0 4px 20px rgba(217, 126, 0, 0.3)'}}>
                 צור קשר עוד היום
-                <svg className="w-5 h-5 rotate-180 transition-transform group-hover:-translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg aria-hidden="true" className="w-5 h-5 rotate-180 transition-transform group-hover:-translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
                 </svg>
               </a>
@@ -730,18 +737,18 @@ export default function Home() {
           <div className="absolute bottom-[25%] left-[15%] w-2 h-2 rounded-full bg-[#d97e00]/15"></div>
           
           {/* Geometric shapes */}
-          <svg className="absolute top-16 right-16 w-28 h-28 opacity-[0.05]" viewBox="0 0 100 100">
+          <svg aria-hidden="true" className="absolute top-16 right-16 w-28 h-28 opacity-[0.05]" viewBox="0 0 100 100">
             <polygon points="50,5 95,27.5 95,72.5 50,95 5,72.5 5,27.5" fill="none" stroke="#d97e00" strokeWidth="1"/>
           </svg>
-          <svg className="absolute bottom-20 left-16 w-24 h-24 opacity-[0.04]" viewBox="0 0 100 100">
+          <svg aria-hidden="true" className="absolute bottom-20 left-16 w-24 h-24 opacity-[0.04]" viewBox="0 0 100 100">
             <polygon points="50,5 95,27.5 95,72.5 50,95 5,72.5 5,27.5" fill="none" stroke="#bf1a22" strokeWidth="1"/>
           </svg>
           
           {/* Curved lines */}
-          <svg className="absolute top-1/4 left-0 w-32 h-32 opacity-[0.04]" viewBox="0 0 100 100">
+          <svg aria-hidden="true" className="absolute top-1/4 left-0 w-32 h-32 opacity-[0.04]" viewBox="0 0 100 100">
             <path d="M0,50 Q50,0 100,50" fill="none" stroke="#d97e00" strokeWidth="1"/>
           </svg>
-          <svg className="absolute bottom-1/4 right-0 w-32 h-32 opacity-[0.04]" viewBox="0 0 100 100">
+          <svg aria-hidden="true" className="absolute bottom-1/4 right-0 w-32 h-32 opacity-[0.04]" viewBox="0 0 100 100">
             <path d="M0,50 Q50,100 100,50" fill="none" stroke="#bf1a22" strokeWidth="1"/>
           </svg>
           
@@ -757,7 +764,7 @@ export default function Home() {
         {/* Section Header */}
         <div className="relative w-full max-w-7xl mx-auto px-6 sm:px-8 mb-12">
           <div className="text-center">
-            <span className="inline-block px-4 py-1.5 rounded-full text-sm font-semibold mb-4 bg-gradient-to-r from-[#d97e00]/10 to-[#bf1a22]/10 text-[#d97e00] border border-[#d97e00]/20">צור קשר</span>
+            <span className="inline-block px-4 py-1.5 rounded-full text-sm font-semibold mb-4 bg-gradient-to-r from-[#d97e00]/10 to-[#bf1a22]/10 text-accent-badge border border-[#d97e00]/20">צור קשר</span>
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-neutral-900 theme-section-title mt-3 mb-4">נשמח לעמוד לשירותכם</h2>
             <p className="text-lg text-neutral-600 theme-section-subtitle max-w-2xl mx-auto">מעוניינים בהצעת מחיר? יש לכם שאלות? צרו איתנו קשר ונחזור אליכם בהקדם האפשרי.</p>
           </div>
@@ -769,7 +776,7 @@ export default function Home() {
               <div className="space-y-6">
                 <a href={COMPANY.wazeLink} target="_blank" rel="noopener noreferrer" className="theme-contact-card flex items-start gap-4 p-4 rounded-xl bg-white shadow-sm border border-neutral-100 hover:shadow-md transition-shadow cursor-pointer">
                   <div className="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0" style={{backgroundImage: 'linear-gradient(to bottom right, #d97e00, #bf1a22)'}}>
-                    <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg aria-hidden="true" className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                     </svg>
@@ -788,37 +795,37 @@ export default function Home() {
                   </div>
                   <div>
                     <h3 className="text-lg font-semibold text-neutral-900 theme-contact-card-title mb-1">וואטסאפ</h3>
-                    <span className="text-base text-neutral-600 theme-contact-card-text">052-3920423</span>
+                    <span className="text-base text-neutral-600 theme-contact-card-text"><bdi dir="ltr">052-3920423</bdi></span>
                   </div>
                 </a>
 
                 <a href={`tel:${COMPANY.phone.replace(/-/g, '')}`} className="theme-contact-card flex items-start gap-4 p-4 rounded-xl bg-white shadow-sm border border-neutral-100 hover:shadow-md transition-shadow cursor-pointer">
                   <div className="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0" style={{backgroundImage: 'linear-gradient(to bottom right, #d97e00, #bf1a22)'}}>
-                    <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg aria-hidden="true" className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
                     </svg>
                   </div>
                   <div>
                     <h3 className="text-lg font-semibold text-neutral-900 theme-contact-card-title mb-1">טלפון</h3>
-                    <span className="text-base text-neutral-600 theme-contact-card-text">{COMPANY.phone}</span>
+                    <span className="text-base text-neutral-600 theme-contact-card-text"><bdi dir="ltr">{COMPANY.phone}</bdi></span>
                   </div>
                 </a>
 
                 <a href={`mailto:${COMPANY.email}`} className="theme-contact-card flex items-start gap-4 p-4 rounded-xl bg-white shadow-sm border border-neutral-100 hover:shadow-md transition-shadow cursor-pointer">
                   <div className="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0" style={{backgroundImage: 'linear-gradient(to bottom right, #d97e00, #bf1a22)'}}>
-                    <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg aria-hidden="true" className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                     </svg>
                   </div>
                   <div>
                     <h3 className="text-lg font-semibold text-neutral-900 theme-contact-card-title mb-1">דוא״ל</h3>
-                    <span className="text-base text-neutral-600 theme-contact-card-text">{COMPANY.email}</span>
+                    <span className="text-base text-neutral-600 theme-contact-card-text"><bdi dir="ltr">{COMPANY.email}</bdi></span>
                   </div>
                 </a>
 
                 <div className="theme-contact-card flex items-start gap-4 p-4 rounded-xl bg-white shadow-sm border border-neutral-100 hover:shadow-md transition-shadow">
                   <div className="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0" style={{backgroundImage: 'linear-gradient(to bottom right, #d97e00, #bf1a22)'}}>
-                    <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg aria-hidden="true" className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
                   </div>
@@ -835,9 +842,9 @@ export default function Home() {
               <h3 className="text-xl sm:text-2xl font-bold text-neutral-900 theme-form-title mb-6">השאירו פרטים</h3>
               
               {formStatus === 'success' ? (
-                <div className="text-center py-8">
+                <div ref={formStatusRef} tabIndex={-1} role="status" className="text-center py-8">
                   <div className="w-16 h-16 mx-auto mb-4 rounded-full flex items-center justify-center" style={{background: 'linear-gradient(135deg, #22c55e 0%, #16a34a 100%)'}}>
-                    <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg aria-hidden="true" className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                     </svg>
                   </div>
@@ -845,12 +852,15 @@ export default function Home() {
                   <p className="text-neutral-600">נחזור אליך בהקדם האפשרי.</p>
                 </div>
               ) : (
-                <form className="space-y-5" onSubmit={handleFormSubmit} autoComplete="on">
+                <form className="space-y-5" onSubmit={handleFormSubmit} autoComplete="on" noValidate>
+                  <p className="text-sm text-neutral-600 theme-form-label">שדות המסומנים ב-* הם שדות חובה</p>
                   <div className="grid sm:grid-cols-2 gap-5">
                     <div>
                       <label htmlFor="contact-name" className="block text-sm font-medium text-neutral-700 theme-form-label mb-2">שם מלא *</label>
                       <input
                         type="text"
+                        aria-invalid={fieldErrors.name ? true : undefined}
+                        aria-describedby={fieldErrors.name ? 'contact-name-error' : undefined}
                         id="contact-name"
                         name="name"
                         autoComplete="name"
@@ -858,14 +868,17 @@ export default function Home() {
                         onChange={handleInputChange}
                         required
                         disabled={formStatus === 'loading'}
-                        className="theme-form-input w-full px-4 py-3 rounded-xl border border-neutral-200 bg-white text-neutral-900 placeholder-neutral-400 outline-none focus:border-[#d97e00]/40 focus:shadow-[0_0_0_3px_rgba(217,126,0,0.06)] transition-[border-color,box-shadow] duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="theme-form-input w-full px-4 py-3 rounded-xl border border-neutral-500 bg-white text-neutral-900 placeholder-neutral-500 focus:border-[#d97e00] transition-[border-color,box-shadow] duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
                         placeholder="הכנס את שמך"
                       />
+                      {fieldErrors.name && <p id="contact-name-error" className="theme-form-error mt-2 text-sm font-medium text-red-700">{fieldErrors.name}</p>}
                     </div>
                     <div>
                       <label htmlFor="contact-phone" className="block text-sm font-medium text-neutral-700 theme-form-label mb-2">טלפון *</label>
                       <input
                         type="tel"
+                        aria-invalid={fieldErrors.phone ? true : undefined}
+                        aria-describedby={fieldErrors.phone ? 'contact-phone-error' : undefined}
                         id="contact-phone"
                         name="phone"
                         autoComplete="tel"
@@ -873,29 +886,35 @@ export default function Home() {
                         onChange={handleInputChange}
                         required
                         disabled={formStatus === 'loading'}
-                        className="theme-form-input w-full px-4 py-3 rounded-xl border border-neutral-200 bg-white text-neutral-900 placeholder-neutral-400 outline-none focus:border-[#d97e00]/40 focus:shadow-[0_0_0_3px_rgba(217,126,0,0.06)] transition-[border-color,box-shadow] duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="theme-form-input w-full px-4 py-3 rounded-xl border border-neutral-500 bg-white text-neutral-900 placeholder-neutral-500 focus:border-[#d97e00] transition-[border-color,box-shadow] duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
                         placeholder="050-0000000"
                       />
+                      {fieldErrors.phone && <p id="contact-phone-error" className="theme-form-error mt-2 text-sm font-medium text-red-700">{fieldErrors.phone}</p>}
                     </div>
                   </div>
                   <div>
                     <label htmlFor="contact-email" className="block text-sm font-medium text-neutral-700 theme-form-label mb-2">דוא״ל</label>
                     <input
                       type="email"
-                      id="contact-email"
+                      aria-invalid={fieldErrors.email ? true : undefined}
+                        aria-describedby={fieldErrors.email ? 'contact-email-error' : undefined}
+                        id="contact-email"
                       name="email"
                       autoComplete="email"
                       value={formData.email}
                       onChange={handleInputChange}
                       disabled={formStatus === 'loading'}
-                      className="theme-form-input w-full px-4 py-3 rounded-xl border border-neutral-200 bg-white text-neutral-900 placeholder-neutral-400 outline-none focus:border-[#d97e00]/40 focus:shadow-[0_0_0_3px_rgba(217,126,0,0.06)] transition-[border-color,box-shadow] duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="theme-form-input w-full px-4 py-3 rounded-xl border border-neutral-500 bg-white text-neutral-900 placeholder-neutral-500 focus:border-[#d97e00] transition-[border-color,box-shadow] duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
                       placeholder="example@email.com"
                     />
+                      {fieldErrors.email && <p id="contact-email-error" className="theme-form-error mt-2 text-sm font-medium text-red-700">{fieldErrors.email}</p>}
                   </div>
                   <div>
                     <label htmlFor="contact-message" className="block text-sm font-medium text-neutral-700 theme-form-label mb-2">הודעה *</label>
                     <textarea
-                      id="contact-message"
+                      aria-invalid={fieldErrors.message ? true : undefined}
+                        aria-describedby={fieldErrors.message ? 'contact-message-error' : undefined}
+                        id="contact-message"
                       name="message"
                       autoComplete="off"
                       value={formData.message}
@@ -903,25 +922,26 @@ export default function Home() {
                       required
                       disabled={formStatus === 'loading'}
                       rows={4}
-                      className="theme-form-input w-full px-4 py-3 rounded-xl border border-neutral-200 bg-white text-neutral-900 placeholder-neutral-400 outline-none focus:border-[#d97e00]/40 focus:shadow-[0_0_0_3px_rgba(217,126,0,0.06)] transition-[border-color,box-shadow] duration-200 resize-none disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="theme-form-input w-full px-4 py-3 rounded-xl border border-neutral-500 bg-white text-neutral-900 placeholder-neutral-500 focus:border-[#d97e00] transition-[border-color,box-shadow] duration-200 resize-none disabled:opacity-50 disabled:cursor-not-allowed"
                       placeholder="כתוב לנו..."
                     ></textarea>
+                      {fieldErrors.message && <p id="contact-message-error" className="theme-form-error mt-2 text-sm font-medium text-red-700">{fieldErrors.message}</p>}
                   </div>
                   
                   {formStatus === 'error' && (
-                    <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm">
-                      {formError}
+                    <div ref={formStatusRef} tabIndex={-1} role="alert" className="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm">
+                      ההודעה לא נשלחה. נסו שוב או התקשרו אלינו: <bdi dir="ltr">{COMPANY.phone}</bdi>
                     </div>
                   )}
                   
                   <button
                     type="submit"
                     disabled={formStatus === 'loading'}
-                    className="w-full text-white px-8 py-4 rounded-xl font-semibold text-lg transition-all duration-200 hover:shadow-lg hover:shadow-[#d97e00]/30 hover:scale-[1.02] cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed disabled:hover:scale-100" style={{backgroundImage: 'linear-gradient(135deg, #d97e00 0%, #bf1a22 100%)'}}
+                    className="w-full text-white px-8 py-4 rounded-xl font-semibold text-lg transition-all duration-200 hover:shadow-lg hover:shadow-[#d97e00]/30 hover:scale-[1.02] cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed disabled:hover:scale-100" style={{backgroundImage: 'linear-gradient(135deg, #b35f00 0%, #bf1a22 100%)'}}
                   >
                     {formStatus === 'loading' ? (
                       <span className="flex items-center justify-center gap-2">
-                        <svg className="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <svg aria-hidden="true" className="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                           <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                           <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                         </svg>
@@ -942,7 +962,6 @@ export default function Home() {
 
       <Footer />
       <ThemeToggle />
-      <AccessibilityButton />
       <WhatsAppButton />
     </div>
   );

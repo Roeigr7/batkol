@@ -1715,7 +1715,8 @@ export const CATALOG = [
           '/products/fire-mircom.jpg',
           '/products/fire-teletek.jpg'
         ],
-        imagesTitles: ['TELEFIRE', 'MIRCOM', 'TELETEK']
+        imagesTitles: ['TELEFIRE', 'MIRCOM', 'TELETEK'],
+        imagesAlt: ['ארבע רכזות גילוי אש לבנות של TELEFIRE', 'חמישה ארונות של רכזות גילוי אש אדומות של MIRCOM', 'שלוש רכזות גילוי אש של TELETEK']
       }
     ],
     variants: [
@@ -1764,6 +1765,7 @@ export const CATALOG = [
 הרכזת מחוברת אינטגראלית למערכת גילוי אש שבאתר. בזמן גילוי עשן, רכזת גילוי האש שולחת פקודה לרכזת שחרור עשן והיא נותנת פקודה למנועים של החלונות להיפתח אוטומטית על מנת לשחרר את העשן.
 
 כמו כן, ניתן להפעיל את המערכת גם באופן ידני.`,
+        imageAlt: 'ארון רכזת שחרור עשן של BCF עם מנעול ולוח חיווי אדום',
         image: '/products/smoke-release-system.jpg'
       },
       {
@@ -1774,6 +1776,7 @@ export const CATALOG = [
 • מעגל אלקטרוני עם שבב תוכנה
 • לחצן להפעלה ידנית
 • מגעים יבשים לחיבור מערכת גילוי אש`,
+        imageAlt: 'תרשים: גלאי עשן מחוברים למערכת גילוי אש, שמפעילה את רכזת שחרור העשן. הרכזת מחוברת ללחצן ידני ולמנועים של החלונות',
         image: '/products/smoke-release-schema.jpg'
       }
     ],
@@ -1808,6 +1811,7 @@ export const CATALOG = [
 • התקנה 1,000 ש"ח
 • מנעול חשמלי כולל התקנה 350 ש"ח
 • לחצן פנימי אנטי ונדלי במידת הצורך 250 ש"ח`,
+        imageAlt: 'פנל כניסה של DAHUA עם מצלמה ולוח מקשים, ולצדו מסך פנימי',
         image: '/products/intercom-dahua-kit.jpg',
         isPromo: true
       },
@@ -1830,7 +1834,8 @@ export const CATALOG = [
           '/products/intercom-bcf-monitor.jpg',
           '/products/intercom-bcf-indoor.jpg',
           '/products/intercom-bcf-panel.jpg'
-        ]
+        ],
+        imagesAlt: ['מסך אינטרקום רחב להתקנה על הקיר', 'מסך אינטרקום פנימי של BCF עם חמישה לחצנים', 'פנל כניסה של BCF עם מצלמה, מסך ולוח מקשים']
       }
     ],
     variants: [
@@ -2065,6 +2070,7 @@ export const CATALOG = [
 • איכות שמע הצלצולים גבוהה מאוד
 • מתאים לכל סוגי כרטיסי הזיכרון השונים
 • תומך בכל הפורמטים של מוסיקה (MP3, WAV)`,
+        imageAlt: 'שעון צלצולים BCF AR-MP3 משלוש זוויות: מסך תצוגה, לחצני תכנות ושקע USB',
         image: '/products/bell-clock-bcf-armp3.jpg',
         links: [
           { text: 'לחץ כאן למפרט הטכני המלא', type: 'image', url: '/products/bell-clock-tech-specs.jpg' },
@@ -2074,11 +2080,13 @@ export const CATALOG = [
       {
         title: 'להתקנה על הקיר',
         subtitle: 'שעוני צלצול דיגיטליים להתקנה על הקיר',
+        imageAlt: 'שעון צלצולים BCF להתקנה על הקיר, משלוש זוויות',
         image: '/products/bell-clock-wall.jpg'
       },
       {
         title: 'להרכבה בארון מס"ד',
         subtitle: 'שעוני צלצול דיגיטליים להרכבה בארון מס"ד',
+        imageAlt: 'שעון צלצולים BCF ברוחב ארון תקשורת, עם מסך ולחצני תכנות',
         image: '/products/bell-clock-rack.jpg'
       },
       {
@@ -2089,6 +2097,7 @@ export const CATALOG = [
 • תכנות קל ונוח
 • מעבר בין שעון קיץ לחורף בלחיצה אחת בלבד
 • כולל חיבור USB לחיבור דיסק און קי`,
+        imageAlt: 'שעון צלצולים I.T.R. UT370 עם מסך גדול, שקע USB וארבעה לחצנים',
         image: '/products/bell-clock-ut370.jpg'
       }
     ],

@@ -47,7 +47,7 @@ export function RelatedProducts({ currentSlug, isDark }: { currentSlug: string; 
               </span>
               <span className="flex flex-1 flex-col p-4 sm:p-5">
                 <span className={`text-lg font-bold ${isDark ? 'text-white' : 'text-[#1a1a1a]'}`}>{p.title}</span>
-                <span className={`mt-1 text-sm leading-relaxed line-clamp-2 ${isDark ? 'text-white/70' : 'text-[#555]'}`}>
+                <span className={`mt-1 text-sm leading-relaxed line-clamp-2 sm:line-clamp-none ${isDark ? 'text-white/70' : 'text-[#555]'}`}>
                   {p.description}
                 </span>
               </span>

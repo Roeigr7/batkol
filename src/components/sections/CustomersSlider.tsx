@@ -3,15 +3,17 @@
 import { useRef } from 'react';
 import Image from 'next/image';
 import { Swiper, SwiperSlide } from 'swiper/react';
-import { Autoplay, Navigation } from 'swiper/modules';
+import { A11y, Autoplay, Pagination } from 'swiper/modules';
 import type { Swiper as SwiperType } from 'swiper';
 import { useTheme } from '@/context/ThemeContext';
 import { CUSTOMERS } from '@/lib/constants';
+import { carouselA11y, useAutoplay } from '@/lib/motion';
 
 // Swiper CSS is imported globally in layout.tsx
 
 export function CustomersSlider() {
   const swiperRef = useRef<SwiperType | null>(null);
+  const autoplay = useAutoplay(swiperRef);
   const { theme } = useTheme();
   const isDark = theme === 'dark';
 
@@ -49,10 +51,10 @@ export function CustomersSlider() {
         <div className="absolute bottom-[25%] right-[7%] w-2 h-2 rounded-full bg-[#d97e00]/15"></div>
         
         {/* Geometric shapes */}
-        <svg className="absolute top-16 left-20 w-24 h-24 opacity-[0.05]" viewBox="0 0 100 100">
+        <svg aria-hidden="true" className="absolute top-16 left-20 w-24 h-24 opacity-[0.05]" viewBox="0 0 100 100">
           <polygon points="50,5 95,27.5 95,72.5 50,95 5,72.5 5,27.5" fill="none" stroke="#d97e00" strokeWidth="1"/>
         </svg>
-        <svg className="absolute bottom-16 right-20 w-20 h-20 opacity-[0.04]" viewBox="0 0 100 100">
+        <svg aria-hidden="true" className="absolute bottom-16 right-20 w-20 h-20 opacity-[0.04]" viewBox="0 0 100 100">
           <polygon points="50,5 95,27.5 95,72.5 50,95 5,72.5 5,27.5" fill="none" stroke="#bf1a22" strokeWidth="1"/>
         </svg>
         
@@ -67,7 +69,7 @@ export function CustomersSlider() {
       
       <div className="relative max-w-7xl mx-auto px-6 sm:px-8 w-full">
         <div className="text-center mb-8 sm:mb-12 md:mb-16">
-          <span className="inline-block px-3 sm:px-4 py-1 sm:py-1.5 rounded-full text-xs sm:text-sm font-semibold mb-3 sm:mb-4 bg-gradient-to-r from-[#d97e00]/10 to-[#bf1a22]/10 text-[#d97e00] border border-[#d97e00]/20">
+          <span className="inline-block px-3 sm:px-4 py-1 sm:py-1.5 rounded-full text-xs sm:text-sm font-semibold mb-3 sm:mb-4 bg-gradient-to-r from-[#d97e00]/10 to-[#bf1a22]/10 text-accent-badge border border-[#d97e00]/20">
             הלקוחות שלנו
           </span>
           <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-neutral-900 theme-section-title mt-2 sm:mt-3 mb-3 sm:mb-4">
@@ -78,24 +80,24 @@ export function CustomersSlider() {
           </p>
           <div className="flex items-center justify-center gap-4 sm:gap-8 md:gap-12">
             <div className="text-center">
-              <div className="text-2xl sm:text-3xl md:text-4xl font-bold text-[#d97e00]">100+</div>
-              <div className={`text-xs sm:text-sm mt-1 ${isDark ? 'text-neutral-400' : 'text-neutral-500'}`}>לקוחות מרוצים</div>
+              <div className="text-2xl sm:text-3xl md:text-4xl font-bold text-[var(--accent-lg)]">100+</div>
+              <div className={`text-xs sm:text-sm mt-1 ${isDark ? 'text-neutral-400' : 'text-neutral-600'}`}>לקוחות מרוצים</div>
             </div>
             <div className={`w-px h-8 sm:h-10 md:h-12 ${isDark ? 'bg-neutral-600' : 'bg-neutral-200'}`}></div>
             <div className="text-center">
-              <div className="text-2xl sm:text-3xl md:text-4xl font-bold text-[#d97e00]">40+</div>
-              <div className={`text-xs sm:text-sm mt-1 ${isDark ? 'text-neutral-400' : 'text-neutral-500'}`}>שנות שירות</div>
+              <div className="text-2xl sm:text-3xl md:text-4xl font-bold text-[var(--accent-lg)]">40+</div>
+              <div className={`text-xs sm:text-sm mt-1 ${isDark ? 'text-neutral-400' : 'text-neutral-600'}`}>שנות שירות</div>
             </div>
             <div className={`w-px h-8 sm:h-10 md:h-12 ${isDark ? 'bg-neutral-600' : 'bg-neutral-200'}`}></div>
             <div className="text-center">
-              <div className="text-2xl sm:text-3xl md:text-4xl font-bold text-[#d97e00]">100%</div>
-              <div className={`text-xs sm:text-sm mt-1 ${isDark ? 'text-neutral-400' : 'text-neutral-500'}`}>מקצועיות</div>
+              <div className="text-2xl sm:text-3xl md:text-4xl font-bold text-[var(--accent-lg)]">100%</div>
+              <div className={`text-xs sm:text-sm mt-1 ${isDark ? 'text-neutral-400' : 'text-neutral-600'}`}>מקצועיות</div>
             </div>
           </div>
         </div>
 
         {/* Slider with Arrows */}
-        <div className="relative">
+        <div className="relative" {...autoplay}>
           {/* Navigation Arrow - Left */}
           <button 
             onClick={handleNext}
@@ -104,7 +106,7 @@ export function CustomersSlider() {
                 ? 'bg-neutral-800 text-neutral-300 border-neutral-600 hover:border-[#d97e00]' 
                 : 'bg-white text-neutral-600 border-neutral-200'
             }`}
-            aria-label="הבא"
+            aria-label="הלקוחות הבאים"
           >
             <svg className="w-3 h-3 sm:w-4 sm:h-4 md:w-6 md:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15 19l-7-7 7-7" />
@@ -119,7 +121,7 @@ export function CustomersSlider() {
                 ? 'bg-neutral-800 text-neutral-300 border-neutral-600 hover:border-[#d97e00]' 
                 : 'bg-white text-neutral-600 border-neutral-200'
             }`}
-            aria-label="הקודם"
+            aria-label="הלקוחות הקודמים"
           >
             <svg className="w-3 h-3 sm:w-4 sm:h-4 md:w-6 md:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
@@ -130,7 +132,15 @@ export function CustomersSlider() {
           <div className="md:mx-16">
             <Swiper
               onSwiper={(swiper) => { swiperRef.current = swiper; }}
-              modules={[Navigation, Autoplay]}
+              modules={[A11y, Autoplay, Pagination]}
+              a11y={carouselA11y('לוגואים של לקוחות')}
+              watchSlidesProgress
+              pagination={{
+                clickable: true,
+                el: '.customers-pagination',
+                bulletClass: 'swiper-pagination-bullet-custom',
+                bulletActiveClass: 'swiper-pagination-bullet-active-custom',
+              }}
               spaceBetween={12}
               slidesPerView={1}
               speed={600}
@@ -138,7 +148,7 @@ export function CustomersSlider() {
                 delay: 3000,
                 disableOnInteraction: false,
               }}
-              loop={true}
+              rewind
               breakpoints={{
                 400: { slidesPerView: 2, spaceBetween: 16 },
                 640: { slidesPerView: 2, spaceBetween: 24 },
@@ -166,6 +176,8 @@ export function CustomersSlider() {
               ))}
             </Swiper>
           </div>
+          {/* Dots instead of arrows on phones */}
+          <div className="customers-pagination md:hidden flex justify-center gap-2 mt-6"></div>
         </div>
       </div>
     </section>

@@ -31,7 +31,7 @@ export function ArticlesIndex({ items, mentions }: Props) {
                   </span>
                   <span className="flex flex-1 flex-col p-5">
                     <h2 className={`text-lg font-bold ${isDark ? 'text-white' : 'text-[#1a1a1a]'}`}>{a.title}</h2>
-                    <span className={`mt-2 leading-relaxed line-clamp-3 ${isDark ? 'text-white/70' : 'text-[#555]'}`}>{a.description}</span>
+                    <span className={`mt-2 leading-relaxed ${isDark ? 'text-white/70' : 'text-[#555]'}`}>{a.description}</span>
                   </span>
                 </Link>
               </li>
@@ -42,7 +42,7 @@ export function ArticlesIndex({ items, mentions }: Props) {
             <ul className={`space-y-2 text-lg ${isDark ? 'text-white/80' : 'text-[#333]'}`}>
               {mentions.map((m) => (
                 <li key={m.url}>
-                  <a href={m.url} target="_blank" rel="noopener" className={`font-semibold underline underline-offset-4 ${isDark ? 'text-[#f5b24a]' : 'text-[#a35f00]'}`}>{m.name}</a>: {m.text}
+                  <a href={m.url} target="_blank" rel="noopener" className={`font-semibold underline underline-offset-4 ${isDark ? 'text-[#f5b24a]' : 'text-[#8a4f00]'}`}>{m.name}</a>: {m.text}
                 </li>
               ))}
             </ul>

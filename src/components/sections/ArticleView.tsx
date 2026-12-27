@@ -25,7 +25,7 @@ export function ArticleView({ article: a, bg, service }: Props) {
     >
       {(isDark) => {
         const heading = `text-2xl font-bold mb-6 ${isDark ? 'text-white' : 'text-[#1a1a1a]'}`;
-        const link = isDark ? 'text-[#f5b24a]' : 'text-[#a35f00]';
+        const link = isDark ? 'text-[#f5b24a]' : 'text-[#8a4f00]';
         return (
           <>
             <article>
@@ -41,7 +41,7 @@ export function ArticleView({ article: a, bg, service }: Props) {
               {a.sources && (
                 <section aria-labelledby="article-sources" className="mt-14">
                   <h2 id="article-sources" className={heading}>מקורות</h2>
-                  <ul className={`space-y-2 ps-6 list-disc marker:text-[#d97e00] ${isDark ? 'text-white/80' : 'text-[#333]'}`}>
+                  <ul className={`space-y-2 ps-6 list-disc marker:text-accent ${isDark ? 'text-white/80' : 'text-[#333]'}`}>
                     {a.sources.map((s) => (
                       <li key={s.url}>
                         <a href={s.url} target="_blank" rel="noopener" className={`underline underline-offset-4 ${link}`}>{s.text}</a>

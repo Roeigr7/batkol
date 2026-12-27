@@ -5,13 +5,7 @@ import Link from "next/link";
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { WhatsAppButton } from '@/components/layout/WhatsAppButton';
-import dynamic from 'next/dynamic';
 
-// Loaded after hydration: the widget is not needed for the first paint and is large
-const AccessibilityButton = dynamic(
-  () => import('@/components/layout/AccessibilityButton').then((m) => m.AccessibilityButton),
-  { ssr: false }
-);
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
 import { JsonLd } from '@/components/JsonLd';
 import { FaqList } from '@/components/sections/FaqList';
@@ -31,7 +25,7 @@ export default function ProductsPage() {
       <JsonLd data={faqSchema('/products', PRODUCTS_FAQ)} />
       <Header />
 
-      <main className="pt-20">
+      <main id="main-content" tabIndex={-1} className="pt-20">
         {/* Hero Section */}
         <section className="relative py-16 sm:py-20 overflow-hidden theme-hero-section">
           {/* Main gradient background */}
@@ -96,7 +90,7 @@ export default function ProductsPage() {
 
           <div className="relative max-w-7xl mx-auto px-6 sm:px-8">
             <div className="text-center">
-              <span className="inline-block px-4 py-1.5 rounded-full text-sm font-semibold mb-4" style={{background: 'linear-gradient(135deg, rgba(217, 126, 0, 0.15), rgba(191, 26, 34, 0.15))', border: '1px solid rgba(217, 126, 0, 0.4)', color: '#d97e00'}}>
+              <span className="inline-block px-4 py-1.5 rounded-full text-sm font-semibold mb-4" style={{background: 'linear-gradient(135deg, rgba(217, 126, 0, 0.15), rgba(191, 26, 34, 0.15))', border: '1px solid rgba(217, 126, 0, 0.4)', color: 'var(--accent-badge)'}}>
                 המוצרים שלנו
               </span>
               <h1 className={`text-3xl sm:text-4xl lg:text-5xl font-bold mt-3 mb-4 ${isLight ? 'text-neutral-900' : 'text-white'}`}>
@@ -170,7 +164,7 @@ export default function ProductsPage() {
                       <div className="w-full h-full rounded-xl flex items-center justify-center bg-neutral-900">
                         <Image 
                           src={item.src} 
-                          alt={item.alt} 
+                          alt="" 
                           width={32} 
                           height={32} 
                           className="w-7 h-7 sm:w-8 sm:h-8" 
@@ -196,16 +190,16 @@ export default function ProductsPage() {
 
             {/* CTA Section */}
             <div className="mt-16 text-center">
-              <p className={`text-lg mb-6 ${isLight ? 'text-neutral-600' : 'text-neutral-400'}`}>
+              <p className={`text-lg mb-6 ${isDark ? 'text-neutral-300' : 'text-neutral-600'}`}>
                 מעוניינים במידע נוסף על המוצרים שלנו?
               </p>
               <a 
                 href="/#contact" 
                 className="inline-flex items-center gap-3 text-white text-base font-semibold px-8 py-4 rounded-xl transition-all duration-300 hover:scale-[1.02]"
-                style={{background: 'linear-gradient(135deg, #d97e00 0%, #bf1a22 100%)', boxShadow: '0 4px 25px rgba(217, 126, 0, 0.35)'}}
+                style={{background: 'linear-gradient(135deg, #b35f00 0%, #bf1a22 100%)', boxShadow: '0 4px 25px rgba(217, 126, 0, 0.35)'}}
               >
                 צרו איתנו קשר
-                <svg className="w-5 h-5 rotate-180 transition-transform group-hover:-translate-x-1" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                <svg aria-hidden="true" className="w-5 h-5 rotate-180 transition-transform group-hover:-translate-x-1" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
                 </svg>
               </a>
@@ -216,7 +210,6 @@ export default function ProductsPage() {
 
       <Footer />
       <ThemeToggle />
-      <AccessibilityButton />
       <WhatsAppButton />
     </div>
   );

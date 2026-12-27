@@ -22,14 +22,14 @@ export function FaqSection() {
     <section
       id="faq"
       aria-labelledby="faq-title"
-      className={`relative py-20 sm:py-24 ${isDark ? 'bg-[#141414]' : 'bg-white'}`}
+      className={`on-light relative py-20 sm:py-24 ${isDark ? 'bg-[#141414]' : 'bg-white'}`}
     >
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} />
       <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-[#d97e00]/25 to-transparent" aria-hidden />
 
       <div className="relative w-full max-w-4xl mx-auto px-6 sm:px-8">
         <div className="text-center mb-10 sm:mb-12">
-          <span className="inline-block px-4 py-1.5 rounded-full text-sm font-semibold mb-4 bg-gradient-to-r from-[#d97e00]/10 to-[#bf1a22]/10 text-[#d97e00] border border-[#d97e00]/20">
+          <span className="inline-block px-4 py-1.5 rounded-full text-sm font-semibold mb-4 bg-gradient-to-r from-[#d97e00]/10 to-[#bf1a22]/10 text-accent-badge border border-[#d97e00]/20">
             שאלות נפוצות
           </span>
           <h2 id="faq-title" className={`text-3xl sm:text-4xl lg:text-5xl font-bold mt-3 mb-4 ${isDark ? 'text-white' : 'text-neutral-900'}`}>

@@ -23,6 +23,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.6,
     })),
     { url: `${siteUrl}/articles`, lastModified: now, changeFrequency: 'weekly', priority: 0.7 },
+    { url: `${siteUrl}/accessibility`, lastModified: '2026-12-27', changeFrequency: 'yearly', priority: 0.3 },
     ...ARTICLES.map((a) => ({
       url: `${siteUrl}/articles/${a.slug}`,
       lastModified: a.published,

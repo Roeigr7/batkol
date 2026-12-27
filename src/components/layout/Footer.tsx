@@ -30,7 +30,7 @@ export function Footer() {
           ? 'bg-neutral-100 border-neutral-200' 
           : 'bg-black border-neutral-800'
       }`} 
-      role="contentinfo"
+      
     >
       <div className="max-w-7xl mx-auto px-6 sm:px-8 py-10">
         <div className="grid md:grid-cols-5 gap-8 mb-8">
@@ -51,14 +51,14 @@ export function Footer() {
           </div>
 
           {/* Quick Links */}
-          <nav aria-label="Footer navigation">
+          <nav aria-label="קישורים בתחתית האתר">
             <h2 className={`text-base font-semibold mb-4 ${isLight ? 'text-neutral-900' : 'text-white'}`}>קישורים מהירים</h2>
             <ul className="space-y-2">
               {NAV_LINKS.slice(0, 5).map((link) => (
                 <li key={link.href}>
                   <a 
                     href={link.href} 
-                    className={`hover:text-[#d97e00] transition-colors ${isLight ? 'text-neutral-600' : 'text-neutral-400'}`}
+                    className={`hover:text-accent transition-colors ${isLight ? 'text-neutral-600' : 'text-neutral-400'}`}
                   >
                     {link.label}
                   </a>
@@ -85,7 +85,7 @@ export function Footer() {
                     <li key={service.id}>
                       <a 
                         href={href}
-                        className={`hover:text-[#d97e00] transition-colors ${isLight ? 'text-neutral-600' : 'text-neutral-400'}`}
+                        className={`hover:text-accent transition-colors ${isLight ? 'text-neutral-600' : 'text-neutral-400'}`}
                       >
                         {service.title}
                       </a>
@@ -95,7 +95,7 @@ export function Footer() {
                 <li>
                   <a 
                     href="/products/security-cameras" 
-                    className={`hover:text-[#d97e00] transition-colors ${isLight ? 'text-neutral-600' : 'text-neutral-400'}`}
+                    className={`hover:text-accent transition-colors ${isLight ? 'text-neutral-600' : 'text-neutral-400'}`}
                   >
                     מצלמות אבטחה
                   </a>
@@ -105,7 +105,7 @@ export function Footer() {
                   <li key={item.title} className="md:hidden">
                     <a 
                       href={`/products/${item.slug}`}
-                      className={`hover:text-[#d97e00] transition-colors ${isLight ? 'text-neutral-600' : 'text-neutral-400'}`}
+                      className={`hover:text-accent transition-colors ${isLight ? 'text-neutral-600' : 'text-neutral-400'}`}
                     >
                       {item.title}
                     </a>
@@ -122,7 +122,7 @@ export function Footer() {
                   <li key={item.title}>
                     <a 
                       href={`/products/${item.slug}`}
-                      className={`hover:text-[#d97e00] transition-colors ${isLight ? 'text-neutral-600' : 'text-neutral-400'}`}
+                      className={`hover:text-accent transition-colors ${isLight ? 'text-neutral-600' : 'text-neutral-400'}`}
                     >
                       {item.title}
                     </a>
@@ -137,13 +137,15 @@ export function Footer() {
         <div className={`border-t pt-8 flex flex-col md:flex-row justify-between items-center gap-4 ${isLight ? 'border-neutral-300' : 'border-neutral-800'}`}>
           <p className={`text-sm ${isLight ? 'text-neutral-600' : 'text-neutral-400'}`}>
             © {currentYear} {COMPANY.fullName}. כל הזכויות שמורות.
+            <span aria-hidden="true"> | </span>
+            <a href="/accessibility" className="inline-block py-1 underline underline-offset-4 hover:text-accent transition-colors">הצהרת נגישות</a>
           </p>
           <div className="flex gap-4">
             {/* WhatsApp */}
             <a 
               href={COMPANY.whatsapp}
               className={`hover:text-[#25D366] transition-colors ${isLight ? 'text-neutral-500' : 'text-neutral-400'}`}
-              aria-label="WhatsApp"
+              aria-label="וואטסאפ"
               target="_blank"
               rel="noopener noreferrer"
             >
@@ -166,8 +168,8 @@ export function Footer() {
             {/* Email */}
             <a 
               href={`mailto:${COMPANY.email}`}
-              className={`hover:text-[#d97e00] transition-colors ${isLight ? 'text-neutral-500' : 'text-neutral-400'}`}
-              aria-label="Email"
+              className={`hover:text-accent transition-colors ${isLight ? 'text-neutral-500' : 'text-neutral-400'}`}
+              aria-label="שליחת דוא״ל"
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
@@ -176,8 +178,8 @@ export function Footer() {
             {/* Phone */}
             <a 
               href={`tel:${COMPANY.phone}`}
-              className={`hover:text-[#d97e00] transition-colors ${isLight ? 'text-neutral-500' : 'text-neutral-400'}`}
-              aria-label="Phone"
+              className={`hover:text-accent transition-colors ${isLight ? 'text-neutral-500' : 'text-neutral-400'}`}
+              aria-label={`התקשרו: ${COMPANY.phone}`}
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
