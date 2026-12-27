@@ -78,7 +78,7 @@ export function AccessibilityStatement() {
               <>
                 <p>נתקלתם בבעיה באתר או במקום? ספרו לנו באיזה עמוד זה קרה ומה ניסיתם לעשות, ונטפל בזה.</p>
                 <ul className={`${list} mt-4`}>
-                  <li>אחראי או אחראית נגישות: <Todo>שם מלא</Todo></li>
+                  <li>איש או אשת קשר לנגישות: אליאן ביתן</li>
                   <li>טלפון: {phone}</li>
                   <li>דוא״ל: {email}</li>
                 </ul>
