@@ -7,10 +7,6 @@
     <meta name="theme-color" content="#171717" />
     <title>התקנת האפליקציה: בת-קול</title>
     <link rel="manifest" href="../manifest.webmanifest" />
-    <script>if (!/Android/.test(navigator.userAgent)) document.addEventListener('DOMContentLoaded', function () {
-  var link = document.querySelector('link[rel=manifest]');
-  link.href = link.href.replace('manifest.webmanifest', 'computer.webmanifest');
-})</script>
     <link rel="icon" href="../icons/icon-192.png" />
     <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-title" content="בת-קול" />
@@ -28,6 +24,8 @@
 @font-face {font-display:block; font-family: 'Heebo'; font-weight: 700;  src: url('../brand/fonts/heebo-hebrew-700-normal.woff2') format('woff2'); unicode-range: U+0020, U+002D, U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F; }</style>
     <style>
       [data-opening]{color-scheme:dark;--background:#171717;--foreground:#ffffff;--card:color-mix(in oklab,#ffffff 8%,#171717);--muted-foreground:color-mix(in oklab,#ffffff 74%,#171717);--primary:#f7941d;--primary-foreground:#171717;--input:color-mix(in oklab,#ffffff 50%,#171717);--border:color-mix(in oklab,#ffffff 20%,#171717);--ring:#f7941d;--destructive:#ff8a80;background:linear-gradient(#171717 70%,color-mix(in oklab,#f7941d 24%,#171717)) #171717;color:#ffffff;font-family:'Heebo',system-ui,sans-serif}
+[data-phone] [data-opening]:not([data-asked]){background:var(--background)}
+[data-phone] [data-opening]:not([data-asked]) :is(.opening-logo,.opening-name){visibility:hidden}
 .opening-logo{display:block;width:184.3px;height:184.3px;object-fit:contain}
 .opening-name{margin:12px 0 0;font-size:32px;line-height:1.2;font-weight:700;text-wrap:balance}
 [data-arriving]:not([data-arrived]) [data-opening]>*{opacity:0}
