@@ -1,8 +1,8 @@
 /* The dashboard's service worker: opens the app without a network, and shows notifications.
    build/pwa.ts fills in VERSION, API and FILES. Data is never kept here: it always comes live from /api. */
-const CACHE = 'crm-438c1fcb8266';
+const CACHE = 'crm-fb5b0e29ddc9';
 const API = "/api/crm";
-const FILES = ["assets/index-CjzeE2dj.js","assets/browser-bfi3VeIH.js","assets/cards-view-T43m4kYJ.js","assets/insights-view-Dfrk0UTg.js","assets/universal-single-thread-DyP5-gii.js","assets/universal-single-thread-ZVCzKNtv.js","assets/workspace-BezQlFwG.js","assets/index-BV17uBai.css","brand/font.css","brand/logo.svg","brand/fonts/heebo-hebrew-400-normal.woff2","brand/fonts/heebo-hebrew-600-normal.woff2","brand/fonts/heebo-hebrew-700-normal.woff2","brand/fonts/heebo-latin-400-normal.woff2","brand/fonts/heebo-latin-600-normal.woff2","brand/fonts/heebo-latin-700-normal.woff2","icons/icon-192.png","icons/badge-96.png"];
+const FILES = ["assets/index-RlpY12Vx.js","assets/browser-bfi3VeIH.js","assets/cards-view-CUpIaAUE.js","assets/insights-view-dBUNpiEo.js","assets/universal-single-thread-DyP5-gii.js","assets/universal-single-thread-ZVCzKNtv.js","assets/workspace-Nuc_tZar.js","assets/index-BV17uBai.css","brand/font.css","brand/logo.svg","brand/fonts/heebo-hebrew-400-normal.woff2","brand/fonts/heebo-hebrew-600-normal.woff2","brand/fonts/heebo-hebrew-700-normal.woff2","brand/fonts/heebo-latin-400-normal.woff2","brand/fonts/heebo-latin-600-normal.woff2","brand/fonts/heebo-latin-700-normal.woff2","icons/icon-192.png","icons/badge-96.png"];
 const isOld = (name) => /-dash-v\d+$/.test(name);
 
 /** Right after an update a file may not have reached the nearest server yet, and some hosts answer with a page instead of "not found".
@@ -47,13 +47,19 @@ async function stopped() {
   return true;
 }
 
+/** The server doesn't know this device by today's password, so it sent no name. A signed-in device registers again, and the next one has the name. */
+async function renew() {
+  const subscription = await self.registration.pushManager.getSubscription();
+  if (subscription) await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'pushSubscribe', subscription }) }).catch(() => {});
+}
+
 self.addEventListener('push', (e) => {
   let message = {};
   try { message = e.data.json(); } catch { /* show the general text */ }
-  e.waitUntil(stopped().then((stop) => stop || self.registration.showNotification(message.title || 'ליד חדש', {
+  e.waitUntil(stopped().then((stop) => stop || Promise.all([message.renew && renew(), self.registration.showNotification(message.title || 'ליד חדש', {
     body: message.body || '', icon: 'icons/icon-192.png', badge: 'icons/badge-96.png', dir: 'auto',
     tag: message.tag || 'crm', renotify: true, data: { lead: message.lead },
-  })));
+  })])));
 });
 
 /** A tap opens the dashboard on that lead, in the window that is already open if there is one. */

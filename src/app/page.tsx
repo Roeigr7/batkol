@@ -21,6 +21,20 @@ import { useTheme } from '@/context/ThemeContext';
 
 // Swiper CSS is imported globally in layout.tsx
 
+/** A small sum for the server, so that a flood of forms costs whoever sends it. Nothing to see or press (functions/_shared/limit.js, isStamped). Without it the form is sent all the same. */
+async function stamp(phone: string) {
+  try {
+    const time = Date.now(), text = new TextEncoder(), digits = phone.replace(/\D/g, '');
+    for (let from = 0; from < 200000 && Date.now() - time < 4000; from += 256) {
+      const tries = Array.from({ length: 256 }, (_, i) => `${time}.${from + i}`);
+      const sums = await Promise.all(tries.map((t) => crypto.subtle.digest('SHA-256', text.encode(`${t}|${digits}`))));
+      const found = sums.findIndex((sum) => new DataView(sum).getUint32(0) >>> 19 === 0);
+      if (found >= 0) return tries[found];
+    }
+  } catch { /* an old browser */ }
+  return '';
+}
+
 export default function Home() {
   const servicesSwiperRef = useRef<SwiperType | null>(null);
   const servicesAutoplay = useAutoplay(servicesSwiperRef);
@@ -72,10 +86,11 @@ export default function Home() {
       const saved = await fetch('/api/contact/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify(formData),
-      }).then((r) => r.ok).catch(() => false);
+        body: JSON.stringify({ ...formData, stamp: await stamp(formData.phone) }),
+      }).then((r) => (r.ok ? 'saved' : r.status === 429 || r.status === 403 ? 'refused' : 'failed')).catch(() => 'failed');
+      if (saved === 'refused') throw new Error('refused'); // a flood must not go on through the fallback
 
-      if (!saved) {
+      if (saved === 'failed') {
         const response = await fetch('https://api.web3forms.com/submit', {
           method: 'POST',
           headers: {
