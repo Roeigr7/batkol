@@ -1,7 +1,8 @@
 /* The dashboard's service worker: opens the app without a network, and shows notifications.
-   build/pwa.ts fills in VERSION and FILES. Data is never kept here: it always comes live from /api. */
-const CACHE = 'crm-973be2c0789d';
-const FILES = ["assets/index-ooq9xlym.js","assets/browser-bfi3VeIH.js","assets/cards-view-CGBt_mej.js","assets/insights-view-f72A28sW.js","assets/universal-single-thread-DyP5-gii.js","assets/universal-single-thread-ZVCzKNtv.js","assets/workspace-2hWp-jSc.js","assets/index-Wh2Np3Bq.css","brand/font.css","brand/logo.svg","brand/fonts/heebo-hebrew-400-normal.woff2","brand/fonts/heebo-hebrew-600-normal.woff2","brand/fonts/heebo-hebrew-700-normal.woff2","brand/fonts/heebo-latin-400-normal.woff2","brand/fonts/heebo-latin-600-normal.woff2","brand/fonts/heebo-latin-700-normal.woff2","icons/icon-192.png","icons/badge-96.png"];
+   build/pwa.ts fills in VERSION, API and FILES. Data is never kept here: it always comes live from /api. */
+const CACHE = 'crm-438c1fcb8266';
+const API = "/api/crm";
+const FILES = ["assets/index-CjzeE2dj.js","assets/browser-bfi3VeIH.js","assets/cards-view-T43m4kYJ.js","assets/insights-view-Dfrk0UTg.js","assets/universal-single-thread-DyP5-gii.js","assets/universal-single-thread-ZVCzKNtv.js","assets/workspace-BezQlFwG.js","assets/index-BV17uBai.css","brand/font.css","brand/logo.svg","brand/fonts/heebo-hebrew-400-normal.woff2","brand/fonts/heebo-hebrew-600-normal.woff2","brand/fonts/heebo-hebrew-700-normal.woff2","brand/fonts/heebo-latin-400-normal.woff2","brand/fonts/heebo-latin-600-normal.woff2","brand/fonts/heebo-latin-700-normal.woff2","icons/icon-192.png","icons/badge-96.png"];
 const isOld = (name) => /-dash-v\d+$/.test(name);
 
 /** Right after an update a file may not have reached the nearest server yet, and some hosts answer with a page instead of "not found".
@@ -34,13 +35,25 @@ self.addEventListener('fetch', (e) => {
   }
 });
 
+/** False only when the server says so: a lead's notification must not be lost to a slow connection. */
+const signedIn = () => fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"action":"me"}', signal: AbortSignal.timeout(5000) }).then((reply) => reply.status !== 401, () => true);
+
+/** A device that was signed out, such as by a new password, must not go on showing names. It says so once, and gets no more.
+    Signing in on it again turns them back on where the browser allows it (src/lib/device.ts). */
+async function stopped() {
+  if (await signedIn()) return false;
+  await self.registration.showNotification('ההתראות נעצרו', { body: 'המכשיר הזה יצא מהדשבורד. כדי לקבל שוב התראות צריך להיכנס אליו.', icon: 'icons/icon-192.png', badge: 'icons/badge-96.png', dir: 'auto', tag: 'crm' });
+  await (await self.registration.pushManager.getSubscription())?.unsubscribe(); // the server forgets the address when the next one comes back
+  return true;
+}
+
 self.addEventListener('push', (e) => {
   let message = {};
   try { message = e.data.json(); } catch { /* show the general text */ }
-  e.waitUntil(self.registration.showNotification(message.title || 'ליד חדש', {
+  e.waitUntil(stopped().then((stop) => stop || self.registration.showNotification(message.title || 'ליד חדש', {
     body: message.body || '', icon: 'icons/icon-192.png', badge: 'icons/badge-96.png', dir: 'auto',
     tag: message.tag || 'crm', renotify: true, data: { lead: message.lead },
-  }));
+  })));
 });
 
 /** A tap opens the dashboard on that lead, in the window that is already open if there is one. */
