@@ -10,7 +10,6 @@ import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { ContactBar } from '@/components/layout/ContactBar';
 
-import { ThemeToggle } from '@/components/layout/ThemeToggle';
 import { CustomersSlider } from '@/components/sections/CustomersSlider';
 import { ReviewsSlider } from '@/components/sections/ReviewsSlider';
 import { FaqSection } from '@/components/sections/FaqSection';
@@ -978,7 +977,6 @@ export default function Home() {
       </main>
 
       <Footer />
-      <ThemeToggle />
       <ContactBar />
     </div>
   );

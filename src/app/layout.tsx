@@ -7,7 +7,6 @@ import 'swiper/css/pagination';
 import 'swiper/css/navigation';
 import 'swiper/css/effect-fade';
 import { siteMetadata, siteSchema } from "@/lib/seo";
-import { ThemeProvider, themeInitScript } from "@/context/ThemeContext";
 import { motionInitScript } from "@/lib/motion-init";
 
 const heebo = Heebo({
@@ -37,10 +36,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="he" dir="rtl" suppressHydrationWarning>
+    <html lang="he" dir="rtl" className="theme-regular" suppressHydrationWarning>
       <head>
-        {/* Apply the saved theme and animation choice before first paint */}
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        {/* Apply the saved animation choice before first paint */}
         <script dangerouslySetInnerHTML={{ __html: motionInitScript }} />
         {/* Structured data: business, website and services in one graph */}
         <script
@@ -50,9 +48,7 @@ export default function RootLayout({
       </head>
       <body className={`${heebo.variable} font-sans antialiased`} suppressHydrationWarning>
         <a href="#main-content" className="skip-to-content">דלג לתוכן</a>
-        <ThemeProvider>
-          {children}
-        </ThemeProvider>
+        {children}
       </body>
     </html>
   );

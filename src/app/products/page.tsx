@@ -6,7 +6,6 @@ import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { ContactBar } from '@/components/layout/ContactBar';
 
-import { ThemeToggle } from '@/components/layout/ThemeToggle';
 import { JsonLd } from '@/components/JsonLd';
 import { FaqList } from '@/components/sections/FaqList';
 import { RelatedArticles } from '@/components/sections/RelatedArticles';
@@ -209,7 +208,6 @@ export default function ProductsPage() {
       </main>
 
       <Footer />
-      <ThemeToggle />
       <ContactBar />
     </div>
   );

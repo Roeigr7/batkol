@@ -8,7 +8,6 @@ import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { ContactBar } from '@/components/layout/ContactBar';
 
-import { ThemeToggle } from '@/components/layout/ThemeToggle';
 import { COMPANY } from '@/lib/constants';
 import type { CatalogItem } from '@/lib/catalog';
 import { RelatedProducts } from '@/components/sections/RelatedProducts';
@@ -776,7 +775,6 @@ export function ProductView({ product, serviceContent }: { product: CatalogItem;
       </main>
 
       <Footer />
-      <ThemeToggle />
       <ContactBar />
     </div>
   );

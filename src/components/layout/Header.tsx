@@ -437,27 +437,26 @@ export function Header() {
               })}
             </ul>
 
-            {/* Quote, phone and WhatsApp */}
+            {/* Phone first, then quote and WhatsApp */}
             <div className="grid grid-cols-2 gap-2 px-6 sm:px-8 pt-3">
-              <Link
-                href="/#contact"
-                onClick={(e) => followFromMenu(e, '/#contact')}
-                className="col-span-2 min-h-12 flex items-center justify-center text-white rounded-lg font-semibold transition-transform duration-150 active:scale-[0.97]"
-                style={{ background: 'linear-gradient(135deg, #b35f00 0%, #bf1a22 100%)' }}
-              >
-                קבלו הצעת מחיר
-              </Link>
               <a 
                 href={`tel:${COMPANY.phoneInternational}`} 
                 onClick={closeMenu}
-                aria-label={`התקשרו: ${COMPANY.phone}`}
-                className={`min-h-12 flex items-center justify-center gap-2 rounded-lg border border-neutral-500 font-semibold transition-transform duration-150 active:scale-[0.97] ${
+                className="col-span-2 min-h-12 flex items-center justify-center gap-2 text-white rounded-lg font-semibold transition-transform duration-150 active:scale-[0.97]"
+                style={{ background: 'linear-gradient(135deg, #b35f00 0%, #bf1a22 100%)' }}
+              >
+                <PhoneIcon />
+                <span>התקשרו עכשיו: <bdi dir="ltr">{COMPANY.phone}</bdi></span>
+              </a>
+              <Link
+                href="/#contact"
+                onClick={(e) => followFromMenu(e, '/#contact')}
+                className={`min-h-12 flex items-center justify-center rounded-lg border border-neutral-500 font-semibold transition-transform duration-150 active:scale-[0.97] ${
                   isLight ? 'text-neutral-800' : 'text-white'
                 }`}
               >
-                <PhoneIcon />
-                <bdi dir="ltr">{COMPANY.phone}</bdi>
-              </a>
+                הצעת מחיר
+              </Link>
               <a
                 href={COMPANY.whatsapp}
                 target="_blank"

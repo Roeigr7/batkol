@@ -6,7 +6,6 @@ import Link from 'next/link';
 import { Header } from './Header';
 import { Footer } from './Footer';
 import { ContactBar } from './ContactBar';
-import { ThemeToggle } from './ThemeToggle';
 import { useTheme } from '@/context/ThemeContext';
 import { COMPANY } from '@/lib/constants';
 
@@ -87,7 +86,6 @@ export function ContentPage({ breadcrumb, title, subtitle, bg, cta = true, child
         </section>
       </main>
       <Footer />
-      <ThemeToggle />
       <ContactBar />
     </div>
   );
