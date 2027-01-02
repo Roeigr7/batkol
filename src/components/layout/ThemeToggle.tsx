@@ -82,7 +82,7 @@ export function ThemeToggle() {
   const currentTheme = themeOptions.find((t) => t.value === theme);
 
   return (
-    <div ref={menuRef} className="fixed bottom-[72px] left-4 md:bottom-24 md:left-6 z-50">
+    <div ref={menuRef} className="fixed bottom-[calc(84px+env(safe-area-inset-bottom))] left-[calc(1rem+env(safe-area-inset-left))] md:bottom-24 md:left-[calc(1.5rem+env(safe-area-inset-left))] z-50">
       {/* Theme Menu */}
       {isOpen && (
         <div
@@ -126,7 +126,7 @@ export function ThemeToggle() {
       <button
         ref={buttonRef}
         onClick={() => setIsOpen(!isOpen)}
-        className={`w-10 h-10 md:w-14 md:h-14 rounded-full flex items-center justify-center shadow-lg hover:shadow-xl transition-all cursor-pointer group theme-toggle-button ${
+        className={`w-11 h-11 md:w-14 md:h-14 rounded-full flex items-center justify-center shadow-lg hover:shadow-xl transition-all cursor-pointer group theme-toggle-button ${
           isOpen ? 'theme-toggle-button-open' : ''
         }`}
         aria-label="ערכת נושא"

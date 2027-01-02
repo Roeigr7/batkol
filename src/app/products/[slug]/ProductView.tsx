@@ -6,7 +6,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
-import { WhatsAppButton } from '@/components/layout/WhatsAppButton';
+import { ContactBar } from '@/components/layout/ContactBar';
 
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
 import { COMPANY } from '@/lib/constants';
@@ -102,7 +102,7 @@ export function ProductView({ product, serviceContent }: { product: CatalogItem;
     <div className="min-h-screen bg-white">
       <Header />
 
-      <main id="main-content" tabIndex={-1} className="pt-20">
+      <main id="main-content" tabIndex={-1} className="pt-16 md:pt-20">
         {/* Hero Section with Background Image */}
         <section className="relative py-16 sm:py-20 overflow-hidden">
           {/* Background Image */}
@@ -777,7 +777,7 @@ export function ProductView({ product, serviceContent }: { product: CatalogItem;
 
       <Footer />
       <ThemeToggle />
-      <WhatsAppButton />
+      <ContactBar />
     </div>
   );
 }

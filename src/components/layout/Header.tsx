@@ -1,17 +1,38 @@
 'use client';
 
-import { useState, useCallback, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useRouter, usePathname } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { NAV_LINKS, COMPANY, SERVICE_CARDS } from '@/lib/constants';
+import { useHashNavigation, useHideOnScroll } from '@/lib/scroll';
 import { useTheme } from '@/context/ThemeContext';
+import { PhoneIcon, WhatsAppIcon } from '@/components/ui/ContactIcons';
 
-/** Scroll to a section and move the keyboard focus there too. */
-function goTo(element: HTMLElement) {
-  element.scrollIntoView();
-  element.tabIndex = -1;
-  element.focus({ preventScroll: true });
+/** The menu link of the page, or of the home page section, that is on screen. */
+function useActiveLink() {
+  const pathname = usePathname();
+  const [section, setSection] = useState('home');
+
+  useEffect(() => {
+    if (pathname !== '/') return;
+    // A section counts once it crosses the middle of the screen
+    const observer = new IntersectionObserver(
+      (entries) => entries.forEach((entry) => entry.isIntersecting && setSection(entry.target.id)),
+      { rootMargin: '-50% 0px -50% 0px' },
+    );
+    NAV_LINKS.forEach(({ href }) => {
+      const element = href.startsWith('/#') && document.getElementById(href.slice(2));
+      if (element) observer.observe(element);
+    });
+    return () => observer.disconnect();
+  }, [pathname]);
+
+  return (href: string): 'page' | 'location' | undefined => {
+    if (pathname === '/') return href === `/#${section}` ? 'location' : undefined;
+    return pathname === href || pathname.startsWith(`${href}/`) ? 'page' : undefined;
+  };
 }
 
 export function Header() {
@@ -19,79 +40,93 @@ export function Header() {
   const isLight = theme === 'light';
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isProductsOpen, setIsProductsOpen] = useState(false);
+  const navRef = useRef<HTMLElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const productsButtonRef = useRef<HTMLButtonElement>(null);
-  const router = useRouter();
-  const pathname = usePathname();
+  const activeLink = useActiveLink();
+  const handleHashNavigation = useHashNavigation();
 
-  const toggleMenu = () => setIsMenuOpen(!isMenuOpen);
-  const closeMenu = () => setIsMenuOpen(false);
+  // The bar never leaves while something in it is open or has the keyboard focus
+  const { hidden, show } = useHideOnScroll(
+    () => isMenuOpen || isProductsOpen || !!navRef.current?.querySelector(':focus-visible'),
+  );
 
-  // Escape closes what is open and returns the focus to the button that opened it
-  const handleEscape = (e: React.KeyboardEvent) => {
-    if (e.key !== 'Escape') return;
-    if (isMenuOpen) {
-      closeMenu();
-      menuButtonRef.current?.focus();
-    } else if (isProductsOpen) {
+  const closeMenu = () => {
+    setIsMenuOpen(false);
+    setIsProductsOpen(false);
+  };
+  const toggleMenu = () => (isMenuOpen ? closeMenu() : setIsMenuOpen(true));
+
+  // While the mobile menu is open the page behind it does not scroll, and Escape closes it
+  useLayoutEffect(() => {
+    if (!isMenuOpen) return;
+    const root = document.documentElement;
+    const desktop = window.matchMedia('(min-width: 1024px)');
+    const close = () => {
+      setIsMenuOpen(false);
       setIsProductsOpen(false);
-      productsButtonRef.current?.focus();
-    }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      close();
+      menuButtonRef.current?.focus();
+    };
+    root.style.overflow = 'hidden';
+    document.addEventListener('keydown', onKeyDown);
+    desktop.addEventListener('change', close);
+    return () => {
+      root.style.overflow = '';
+      document.removeEventListener('keydown', onKeyDown);
+      desktop.removeEventListener('change', close);
+    };
+  }, [isMenuOpen]);
+
+  // Escape closes the desktop products list and returns the focus to its button
+  const handleEscape = (e: React.KeyboardEvent) => {
+    if (e.key !== 'Escape' || isMenuOpen || !isProductsOpen) return;
+    setIsProductsOpen(false);
+    productsButtonRef.current?.focus();
   };
 
-  // Handle navigation with hash - ensures proper scroll after page load
-  const handleHashNavigation = useCallback((e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
-    // Check if link has a hash
-    if (href.includes('#')) {
-      const [path, hash] = href.split('#');
-      const targetPath = path || '/';
-      
-      // If we're already on the target page, just scroll
-      if (pathname === targetPath || (pathname === '/' && targetPath === '/')) {
-        e.preventDefault();
-        const element = document.getElementById(hash);
-        if (element) {
-          goTo(element);
-        }
-      } else {
-        // Navigate to page first, then scroll after page loads
-        e.preventDefault();
-        router.push(targetPath);
-        
-        // Function to scroll to element when it's available
-        const scrollToElement = (attempts = 0) => {
-          const element = document.getElementById(hash);
-          if (element) {
-            goTo(element);
-          } else if (attempts < 20) {
-            // Retry up to 20 times (2 seconds total)
-            setTimeout(() => scrollToElement(attempts + 1), 100);
-          }
-        };
-        
-        // Start checking after initial navigation
-        setTimeout(() => scrollToElement(), 50);
-      }
-    }
-  }, [pathname, router]);
+  /** From the mobile menu: the page has to be free to scroll before it goes to the section. */
+  const followFromMenu = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    flushSync(closeMenu);
+    handleHashNavigation(e, href);
+  };
 
   return (
     <header>
+      {/* Dims the page behind the mobile menu; a tap on it closes the menu */}
+      <div
+        aria-hidden="true"
+        onClick={closeMenu}
+        className={`lg:hidden fixed inset-0 z-[55] bg-black/50 slide-motion ${
+          isMenuOpen ? '' : 'opacity-0 pointer-events-none'
+        }`}
+      />
       <nav 
-        className={`fixed top-0 w-full backdrop-blur-md z-50 border-b transition-colors duration-300 ${
+        ref={navRef}
+        className={`fixed top-0 inset-x-0 pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] backdrop-blur-md z-[60] border-b slide-motion ${
+          hidden ? '-translate-y-full' : ''
+        } ${
           isLight 
             ? 'bg-white/97 border-neutral-200' 
             : 'bg-[#1a1a1a]/97 border-neutral-700/50'
         }`}
         aria-label="ניווט ראשי"
         onKeyDown={handleEscape}
+        onFocus={show}
+        onBlur={(e) => {
+          // Tabbing out of the open menu would land behind it
+          if (isMenuOpen && e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) closeMenu();
+        }}
       >
         <div className="max-w-7xl mx-auto px-6 sm:px-8">
-          <div className="flex justify-between items-center h-20">
+          <div className="flex justify-between items-center h-16 md:h-20">
             {/* Mobile Menu Button - first in RTL, so it sits on the right */}
             <button 
               ref={menuButtonRef}
-              className={`lg:hidden p-2 rounded-lg transition-all duration-200 hover:bg-black/5 active:scale-95 ${isLight ? 'text-neutral-700' : 'text-neutral-300'}`}
+              className={`lg:hidden w-11 h-11 -ms-2.5 flex items-center justify-center rounded-lg transition-all duration-200 hover:bg-black/5 active:scale-95 ${isLight ? 'text-neutral-700' : 'text-neutral-300'}`}
               aria-label={isMenuOpen ? "סגור תפריט ניווט" : "פתח תפריט ניווט"}
               aria-expanded={isMenuOpen}
               aria-controls="mobile-menu"
@@ -130,7 +165,8 @@ export function Header() {
               <a 
                 href="/#home" 
                 aria-label={`${COMPANY.name} - דף הבית`}
-                onClick={(e) => handleHashNavigation(e, '/#home')}
+                className="flex items-center min-h-11"
+                onClick={(e) => followFromMenu(e, '/#home')}
               >
                 <Image
                   src={isLight ? "/logo-dark.svg" : "/logo-white.svg"}
@@ -158,11 +194,11 @@ export function Header() {
                       }}
                     >
                       <div
-                        className={`font-medium transition-colors duration-200 hover:text-accent flex items-center gap-1 ${
-                          isLight ? 'text-neutral-700' : 'text-neutral-300'
+                        className={`nav-link font-medium transition-colors duration-200 hover:text-accent flex items-center gap-1 ${
+                          activeLink(link.href) ? 'nav-link-active text-accent' : isLight ? 'text-neutral-700' : 'text-neutral-300'
                         }`}
                       >
-                        <Link href={link.href}>{link.label}</Link>
+                        <Link href={link.href} aria-current={activeLink(link.href)}>{link.label}</Link>
                         <button
                           ref={productsButtonRef}
                           type="button"
@@ -283,8 +319,9 @@ export function Header() {
                     <a 
                       href={link.href}
                       onClick={(e) => handleHashNavigation(e, link.href)}
-                      className={`font-medium transition-colors duration-200 hover:text-accent ${
-                        isLight ? 'text-neutral-700' : 'text-neutral-300'
+                      aria-current={activeLink(link.href)}
+                      className={`nav-link font-medium transition-colors duration-200 hover:text-accent ${
+                        activeLink(link.href) ? 'nav-link-active text-accent' : isLight ? 'text-neutral-700' : 'text-neutral-300'
                       }`}
                     >
                       {link.label}
@@ -301,52 +338,45 @@ export function Header() {
               style={{ background: 'linear-gradient(135deg, #b35f00 0%, #bf1a22 100%)', boxShadow: '0 4px 15px rgba(217, 126, 0, 0.3)' }}
               aria-label={`התקשר אלינו: ${COMPANY.phone}`}
             >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-              </svg>
+              <PhoneIcon />
               <bdi dir="ltr">{COMPANY.phone}</bdi>
             </a>
           </div>
+        </div>
 
-          {/* Mobile Menu */}
-          <div 
-            id="mobile-menu"
-            inert={!isMenuOpen}
-            className={`lg:hidden overflow-x-hidden overflow-y-auto transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] ${
-              isMenuOpen 
-                ? 'max-h-[calc(100dvh-81px)] opacity-100' 
-                : 'max-h-0 opacity-0'
-            }`}
-          >
-            <div className={`border-t ${isLight ? 'border-neutral-200/60' : 'border-neutral-700/40'}`}>
-              <ul 
-                className={`flex flex-col py-3 transition-all duration-300 ease-out ${
-                  isMenuOpen 
-                    ? 'translate-y-0 opacity-100' 
-                    : '-translate-y-2 opacity-0'
-                }`}
-              >
-                {NAV_LINKS.map((link, index) => (
+        {/* Mobile Menu: hangs below the bar, over the dimmed page */}
+        <div 
+          id="mobile-menu"
+          inert={!isMenuOpen}
+          className={`lg:hidden absolute top-full inset-x-0 pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] max-h-[calc(100dvh-64px)] md:max-h-[calc(100dvh-80px)] overflow-y-auto overscroll-contain shadow-2xl border-t slide-motion ${
+            isLight ? 'bg-white border-neutral-200/60' : 'bg-[#1a1a1a] border-neutral-700/40'
+          } ${isMenuOpen ? '' : 'invisible opacity-0 -translate-y-4'}`}
+        >
+          <div className="max-w-7xl mx-auto pt-2 pb-[calc(16px+env(safe-area-inset-bottom))]">
+            <ul>
+              {NAV_LINKS.map((link) => {
+                const current = activeLink(link.href);
+                const itemClass = `focus-inset w-full min-h-12 flex items-center justify-between px-6 sm:px-8 text-lg border-s-4 transition-colors duration-150 ${
+                  current ? 'border-[#d97e00] font-bold text-accent' : 'border-transparent font-medium'
+                } ${
+                  isLight
+                    ? `hover:text-accent hover:bg-neutral-100/70 ${current ? '' : 'text-neutral-700'}`
+                    : `hover:text-accent hover:bg-white/5 ${current ? '' : 'text-neutral-300'}`
+                }`;
+                return (
                   <li key={link.href}>
                     {link.href === '/products' ? (
                       // Products with expandable submenu
-                      <div>
+                      <>
                         <button 
                           onClick={() => setIsProductsOpen(!isProductsOpen)}
                           aria-expanded={isProductsOpen}
                           aria-controls="mobile-products"
-                          className={`focus-inset w-full flex items-center justify-between px-6 py-3 font-medium transition-all duration-200 ${
-                            isLight 
-                              ? 'text-neutral-600 hover:text-accent hover:bg-neutral-100/70' 
-                              : 'text-neutral-400 hover:text-accent hover:bg-white/5'
-                          }`}
-                          style={{
-                            transitionDelay: isMenuOpen ? `${index * 40}ms` : '0ms'
-                          }}
+                          className={itemClass}
                         >
                           <span>{link.label}</span>
                           <svg aria-hidden="true" 
-                            className={`w-4 h-4 transition-transform duration-200 ${isProductsOpen ? 'rotate-180' : ''}`} 
+                            className={`w-5 h-5 transition-transform duration-200 ${isProductsOpen ? 'rotate-180' : ''}`} 
                             fill="none" 
                             stroke="currentColor" 
                             viewBox="0 0 24 24"
@@ -357,85 +387,87 @@ export function Header() {
                         {/* Mobile Products Submenu */}
                         <div 
                           id="mobile-products"
-                          inert={!isProductsOpen}
-                          className={`overflow-hidden transition-all duration-300 ${
-                            isProductsOpen ? 'max-h-[1000px] opacity-100' : 'max-h-0 opacity-0'
+                          className={`animate-fadeIn py-1 ms-6 sm:ms-8 border-s-2 ${isLight ? 'border-neutral-200' : 'border-neutral-700'} ${
+                            isProductsOpen ? '' : 'hidden'
                           }`}
                         >
-                          <div className={`py-2 mr-4 border-r-2 ${isLight ? 'border-neutral-200' : 'border-neutral-700'}`}>
-                            {SERVICE_CARDS.map((product) => (
-                              <Link
-                                key={product.slug}
-                                href={`/products/${product.slug}`}
-                                onClick={closeMenu}
-                                className={`focus-inset flex items-center gap-3 px-6 py-2 text-sm transition-colors duration-150 ${
-                                  isLight 
-                                    ? 'text-neutral-600 hover:text-accent' 
-                                    : 'text-neutral-400 hover:text-accent'
-                                }`}
-                              >
-                                <Image 
-                                  src={product.src} 
-                                  alt="" 
-                                  width={16} 
-                                  height={16}
-                                  className="w-4 h-4 opacity-60"
-                                />
-                                <span>{product.title}</span>
-                              </Link>
-                            ))}
+                          {SERVICE_CARDS.map((product) => (
                             <Link
-                              href="/products"
+                              key={product.slug}
+                              href={`/products/${product.slug}`}
                               onClick={closeMenu}
-                              className="focus-inset flex items-center gap-2 px-6 py-2 text-sm font-semibold text-accent"
+                              className={`focus-inset min-h-11 flex items-center gap-3 px-5 text-base transition-colors duration-150 hover:text-accent ${
+                                isLight ? 'text-neutral-600' : 'text-neutral-400'
+                              }`}
                             >
-                              צפה בכל המוצרים
-                              <svg aria-hidden="true" className="w-4 h-4 rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
-                              </svg>
+                              <Image 
+                                src={product.src} 
+                                alt="" 
+                                width={18} 
+                                height={18}
+                                className="w-[18px] h-[18px] opacity-60"
+                              />
+                              <span>{product.title}</span>
                             </Link>
-                          </div>
+                          ))}
+                          <Link
+                            href="/products"
+                            onClick={closeMenu}
+                            className="focus-inset min-h-11 flex items-center gap-2 px-5 text-base font-semibold text-accent"
+                          >
+                            צפה בכל המוצרים
+                            <svg aria-hidden="true" className="w-4 h-4 rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                            </svg>
+                          </Link>
                         </div>
-                      </div>
+                      </>
                     ) : (
                       <a 
                         href={link.href}
-                        onClick={(e) => {
-                          handleHashNavigation(e, link.href);
-                          closeMenu();
-                        }}
-                        className={`focus-inset block px-6 py-3 font-medium transition-all duration-200 ${
-                          isLight 
-                            ? 'text-neutral-600 hover:text-accent hover:bg-neutral-100/70' 
-                            : 'text-neutral-400 hover:text-accent hover:bg-white/5'
-                        }`}
-                        style={{
-                          transitionDelay: isMenuOpen ? `${index * 40}ms` : '0ms'
-                        }}
+                        aria-current={current}
+                        onClick={(e) => followFromMenu(e, link.href)}
+                        className={itemClass}
                       >
                         {link.label}
                       </a>
                     )}
                   </li>
-                ))}
-                {/* Mobile CTA */}
-                <li className="px-6 pt-3 pb-1">
-                  <a 
-                    href={`tel:${COMPANY.phone}`} 
-                    className="flex items-center justify-center gap-2 text-white px-5 py-3 rounded-lg font-semibold transition-all duration-200 hover:opacity-90 active:scale-[0.98]" 
-                    style={{ 
-                      background: 'linear-gradient(135deg, #b35f00 0%, #bf1a22 100%)'
-                    }}
-                    aria-label={`התקשר אלינו: ${COMPANY.phone}`}
-                    onClick={closeMenu}
-                  >
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-                    </svg>
-                    <bdi dir="ltr">{COMPANY.phone}</bdi>
-                  </a>
-                </li>
-              </ul>
+                );
+              })}
+            </ul>
+
+            {/* Quote, phone and WhatsApp */}
+            <div className="grid grid-cols-2 gap-2 px-6 sm:px-8 pt-3">
+              <Link
+                href="/#contact"
+                onClick={(e) => followFromMenu(e, '/#contact')}
+                className="col-span-2 min-h-12 flex items-center justify-center text-white rounded-lg font-semibold transition-transform duration-150 active:scale-[0.97]"
+                style={{ background: 'linear-gradient(135deg, #b35f00 0%, #bf1a22 100%)' }}
+              >
+                קבלו הצעת מחיר
+              </Link>
+              <a 
+                href={`tel:${COMPANY.phoneInternational}`} 
+                onClick={closeMenu}
+                aria-label={`התקשרו: ${COMPANY.phone}`}
+                className={`min-h-12 flex items-center justify-center gap-2 rounded-lg border border-neutral-500 font-semibold transition-transform duration-150 active:scale-[0.97] ${
+                  isLight ? 'text-neutral-800' : 'text-white'
+                }`}
+              >
+                <PhoneIcon />
+                <bdi dir="ltr">{COMPANY.phone}</bdi>
+              </a>
+              <a
+                href={COMPANY.whatsapp}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={closeMenu}
+                className="min-h-12 flex items-center justify-center gap-2 rounded-lg bg-[#1a7f4b] text-white font-semibold transition-transform duration-150 active:scale-[0.97]"
+              >
+                <WhatsAppIcon />
+                וואטסאפ
+              </a>
             </div>
           </div>
         </div>

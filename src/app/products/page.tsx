@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
-import { WhatsAppButton } from '@/components/layout/WhatsAppButton';
+import { ContactBar } from '@/components/layout/ContactBar';
 
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
 import { JsonLd } from '@/components/JsonLd';
@@ -25,7 +25,7 @@ export default function ProductsPage() {
       <JsonLd data={faqSchema('/products', PRODUCTS_FAQ)} />
       <Header />
 
-      <main id="main-content" tabIndex={-1} className="pt-20">
+      <main id="main-content" tabIndex={-1} className="pt-16 md:pt-20">
         {/* Hero Section */}
         <section className="relative py-16 sm:py-20 overflow-hidden theme-hero-section">
           {/* Main gradient background */}
@@ -210,7 +210,7 @@ export default function ProductsPage() {
 
       <Footer />
       <ThemeToggle />
-      <WhatsAppButton />
+      <ContactBar />
     </div>
   );
 }

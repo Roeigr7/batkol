@@ -233,11 +233,23 @@ html:not(.theme-regular):not(.theme-dark):not(.theme-light) {
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 80px;
+  scroll-padding-top: 64px; /* the height of the fixed bar: 64px on phones, 80px from 768px */
   /* Optimize text rendering */
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+}
+
+@media (min-width: 768px) {
+  html {
+    scroll-padding-top: 80px;
+  }
+}
+
+/* The page reaches the screen edges (viewport-fit=cover), so a phone on its side keeps clear of the notch */
+body {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
 }
 
 /* ===== Custom Scrollbar Styles ===== */
@@ -416,6 +428,34 @@ img {
 
 html.motion-off :is(.animate-ping, .animate-bounce-subtle) {
   animation: none;
+}
+
+/* The top bar, its mobile menu and the bottom bar slide in and out (not a utility: the theme transition on every div would win) */
+.slide-motion {
+  transition-property: translate, opacity, visibility, background-color, border-color;
+  transition-duration: 0.25s;
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Top menu: a line under the page or section that is on screen */
+.nav-link {
+  position: relative;
+}
+
+.nav-link::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: -6px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(135deg, #d97e00, #bf1a22);
+  transform: scaleX(0);
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.nav-link-active::after {
+  transform: scaleX(1);
 }
 
 /* At 400% zoom the fixed bar would cover a third of the screen */

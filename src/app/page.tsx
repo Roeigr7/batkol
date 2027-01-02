@@ -8,7 +8,7 @@ import { A11y, Autoplay, Pagination } from 'swiper/modules';
 import type { Swiper as SwiperType } from 'swiper';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
-import { WhatsAppButton } from '@/components/layout/WhatsAppButton';
+import { ContactBar } from '@/components/layout/ContactBar';
 
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
 import { CustomersSlider } from '@/components/sections/CustomersSlider';
@@ -979,7 +979,7 @@ export default function Home() {
 
       <Footer />
       <ThemeToggle />
-      <WhatsAppButton />
+      <ContactBar />
     </div>
   );
 }
