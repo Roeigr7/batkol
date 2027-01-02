@@ -60,16 +60,6 @@ html.theme-regular {
   --input-text: #171717;
   --input-border: #e5e5e5;
   --input-placeholder: #a3a3a3;
-  
-  /* Toggle button */
-  --toggle-bg: linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%);
-  --toggle-text: #ffffff;
-  --toggle-menu-bg: #ffffff;
-  --toggle-menu-border: #e5e5e5;
-  --toggle-option-hover: #f5f5f5;
-  --toggle-option-active-bg: rgba(217, 126, 0, 0.1);
-  --toggle-option-text: #525252;
-  --toggle-option-active-text: #8a4f00;
 }
 
 /* Dark Theme */
@@ -101,16 +91,6 @@ html.theme-dark {
   --input-text: #ffffff;
   --input-border: #404040;
   --input-placeholder: #737373;
-  
-  /* Toggle button */
-  --toggle-bg: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
-  --toggle-text: #ffffff;
-  --toggle-menu-bg: #262626;
-  --toggle-menu-border: #404040;
-  --toggle-option-hover: #333333;
-  --toggle-option-active-bg: rgba(217, 126, 0, 0.2);
-  --toggle-option-text: #a3a3a3;
-  --toggle-option-active-text: #d97e00;
 }
 
 /* Light Theme */
@@ -142,16 +122,6 @@ html.theme-light {
   --input-text: #171717;
   --input-border: #d4d4d4;
   --input-placeholder: #a3a3a3;
-  
-  /* Toggle button */
-  --toggle-bg: linear-gradient(135deg, #b45309 0%, #92400e 100%);
-  --toggle-text: #ffffff;
-  --toggle-menu-bg: #ffffff;
-  --toggle-menu-border: #e5e5e5;
-  --toggle-option-hover: #f5f5f5;
-  --toggle-option-active-bg: rgba(217, 126, 0, 0.1);
-  --toggle-option-text: #525252;
-  --toggle-option-active-text: #8a4f00;
 }
 
 /* Default to regular theme if no class is set */
@@ -183,48 +153,6 @@ html:not(.theme-regular):not(.theme-dark):not(.theme-light) {
   --input-text: #171717;
   --input-border: #e5e5e5;
   --input-placeholder: #a3a3a3;
-  
-  /* Toggle button */
-  --toggle-bg: linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%);
-  --toggle-text: #ffffff;
-  --toggle-menu-bg: #ffffff;
-  --toggle-menu-border: #e5e5e5;
-  --toggle-option-hover: #f5f5f5;
-  --toggle-option-active-bg: rgba(217, 126, 0, 0.1);
-  --toggle-option-text: #525252;
-  --toggle-option-active-text: #8a4f00;
-}
-
-/* ===== Theme Toggle Button Styles ===== */
-.theme-toggle-button {
-  background: var(--toggle-bg);
-  color: var(--toggle-text);
-}
-
-.theme-toggle-button:hover {
-  transform: scale(1.05);
-}
-
-.theme-toggle-button-open {
-  background: #404040 !important;
-}
-
-.theme-toggle-menu {
-  background: var(--toggle-menu-bg);
-  border-color: var(--toggle-menu-border);
-}
-
-.theme-toggle-option {
-  color: var(--toggle-option-text);
-}
-
-.theme-toggle-option:hover {
-  background: var(--toggle-option-hover);
-}
-
-.theme-toggle-option-active {
-  background: var(--toggle-option-active-bg) !important;
-  color: var(--toggle-option-active-text) !important;
 }
 
 * {
@@ -233,11 +161,23 @@ html:not(.theme-regular):not(.theme-dark):not(.theme-light) {
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 80px;
+  scroll-padding-top: 64px; /* the height of the fixed bar: 64px on phones, 80px from 768px */
   /* Optimize text rendering */
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+}
+
+@media (min-width: 768px) {
+  html {
+    scroll-padding-top: 80px;
+  }
+}
+
+/* The page reaches the screen edges (viewport-fit=cover), so a phone on its side keeps clear of the notch */
+body {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
 }
 
 /* ===== Custom Scrollbar Styles ===== */
@@ -416,6 +356,34 @@ img {
 
 html.motion-off :is(.animate-ping, .animate-bounce-subtle) {
   animation: none;
+}
+
+/* The top bar, its mobile menu and the bottom bar slide in and out (not a utility: the theme transition on every div would win) */
+.slide-motion {
+  transition-property: translate, opacity, visibility, background-color, border-color;
+  transition-duration: 0.25s;
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Top menu: a line under the page or section that is on screen */
+.nav-link {
+  position: relative;
+}
+
+.nav-link::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: -6px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(135deg, #d97e00, #bf1a22);
+  transform: scaleX(0);
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.nav-link-active::after {
+  transform: scaleX(1);
 }
 
 /* At 400% zoom the fixed bar would cover a third of the screen */

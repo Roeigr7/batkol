@@ -25,7 +25,8 @@ export function Footer() {
   
   return (
     <footer 
-      className={`border-t transition-colors duration-300 ${
+      // On phones, room for the fixed bottom bar (ContactBar)
+      className={`max-md:pb-[calc(80px+env(safe-area-inset-bottom))] border-t transition-colors duration-300 ${
         isLight 
           ? 'bg-neutral-100 border-neutral-200' 
           : 'bg-black border-neutral-800'

@@ -5,8 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Header } from './Header';
 import { Footer } from './Footer';
-import { WhatsAppButton } from './WhatsAppButton';
-import { ThemeToggle } from './ThemeToggle';
+import { ContactBar } from './ContactBar';
 import { useTheme } from '@/context/ThemeContext';
 import { COMPANY } from '@/lib/constants';
 
@@ -32,7 +31,7 @@ export function ContentPage({ breadcrumb, title, subtitle, bg, cta = true, child
   return (
     <div className="min-h-screen bg-white">
       <Header />
-      <main id="main-content" tabIndex={-1} className="pt-20">
+      <main id="main-content" tabIndex={-1} className="pt-16 md:pt-20">
         <section className="relative py-16 sm:py-20 overflow-hidden">
           <div className={`absolute inset-0 ${isLight ? 'bg-gradient-to-br from-[#f8f6f5] to-[#f0ebe8]' : 'bg-black'}`}>
             <Image
@@ -87,8 +86,7 @@ export function ContentPage({ breadcrumb, title, subtitle, bg, cta = true, child
         </section>
       </main>
       <Footer />
-      <ThemeToggle />
-      <WhatsAppButton />
+      <ContactBar />
     </div>
   );
 }
